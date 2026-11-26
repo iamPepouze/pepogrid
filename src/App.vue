@@ -139,6 +139,7 @@ async function resetStatistics(trigger: HTMLButtonElement | null) {
     message: t.value.statistics.resetMessage,
     confirmLabel: t.value.statistics.resetConfirm,
     cancelLabel: t.value.common.cancel,
+    destructive: true,
   })
   if (!confirmed) {
     trigger?.focus()
