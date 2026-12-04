@@ -72,7 +72,7 @@ const PAIRS = [
   // States and controls (U12).
   ['--accent', '--page', UI, 'the focus ring, a selected tab'],
   ['--accent', '--button-bg', UI, 'a selected tab beside the others'],
-  ['--danger', '--button-bg', UI, "a destructive confirm button against its dialog"],
+  ['--danger', '--button-bg', UI, 'a destructive confirm button against its dialog'],
   ['--switch-off', '--button-bg', UI, "the settings switch's track when off"],
   ['--switch-thumb', '--switch-off', UI, "the settings switch's thumb on its off track"],
   ['--switch-thumb', '--accent', UI, "the settings switch's thumb on its on track"],
