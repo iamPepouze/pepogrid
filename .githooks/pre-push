@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the parts of CI's `check` that a local `npm test` leaves out: lint, the contrast check, the
+# Runs these parts of CI's `check` that a local `npm test` leaves out: lint, the contrast check, the
 # typecheck `npm run build` starts with and the fixed-seed test rerun, so they go red here instead
 # of a CI round later.
 # Enabled per clone with `git config core.hooksPath .githooks`. It checks the checked-out branch,
