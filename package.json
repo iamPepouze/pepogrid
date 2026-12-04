@@ -12,7 +12,8 @@
     "typecheck": "vue-tsc -b",
     "test": "vitest run",
     "lint": "eslint . && node scripts/check-utf8.mjs",
-    "contrast": "node scripts/contrast.mjs"
+    "contrast": "node scripts/contrast.mjs",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@lucide/vue": "^1.77.0",
@@ -21,6 +22,7 @@
     "vue": "^3.5.46"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@stylistic/eslint-plugin": "^6.0.1",
     "@vitejs/plugin-vue": "^6.0.11",
     "@vue/test-utils": "^2.6.0",

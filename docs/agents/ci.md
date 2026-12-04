@@ -8,6 +8,8 @@ How changes reach `main`, and how to wait on CI from this machine.
 - The repo's squash commit takes the PR title (`squash_merge_commit_title: PR_TITLE`), even for a one-commit PR, and lists the branch commits as its body. So the title is what `main` keeps, and branch commits can stay free-form. The title format is the "Branch names" rule in [CLAUDE.md](../../CLAUDE.md). `check` enforces that rule's branch-name half on PRs with [scripts/check-branch-name.sh](../../scripts/check-branch-name.sh); titles are unchecked.
 - The user finishes a PR with `/land`: it merges once `check` is green, syncs `main`, and deletes merged branches. It stops on a PR with no local branch, so Dependabot PRs stay merged by hand.
 
+- `check` runs the browser tests (`npm run test:browser`) after the fixed-seed rerun and before the build, in the runner's preinstalled Edge, and uploads the Playwright report as the `playwright-report` artifact only when a step fails. Download it with `gh run download <run-id> -n playwright-report`. If a runner image drops Edge, add `npx playwright install msedge` before the step.
+
 ## Dependabot
 
 [.github/dependabot.yml](../../.github/dependabot.yml) opens PRs that go through the same `check` and are merged by hand.
@@ -21,7 +23,7 @@ How changes reach `main`, and how to wait on CI from this machine.
 
 ## Before a push
 
-[.githooks/pre-push](../../.githooks/pre-push) runs `npm run lint`, `npm run contrast`, `npm run typecheck` and `scripts/test-seeds.sh`, parts of `check` that a local `npm test` leaves out (its header says when it skips). It needs `git config core.hooksPath .githooks` once per clone.
+[.githooks/pre-push](../../.githooks/pre-push) runs `npm run lint`, `npm run contrast`, `npm run typecheck`, `scripts/test-seeds.sh` and `npm run test:browser`, parts of `check` that a local `npm test` leaves out (its header says when it skips). It needs `git config core.hooksPath .githooks` once per clone.
 
 ## Waiting on a run
 
