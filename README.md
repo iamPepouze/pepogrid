@@ -96,7 +96,7 @@ The script prints what to write the steps from: Sudoku Explainer's summary (e.g.
 ```sh
 npm ci             # install the exact locked dependencies, as CI does
 npm run dev        # start the dev server at http://localhost:5173/pepogrid/
-npm run lint       # lint the code with ESLint, house formatting included
+npm run lint       # lint the code with ESLint (house formatting included) and the styles with Stylelint
 npm run contrast   # check the theme colours' contrast against WCAG (UX_STANDARDS.md)
 npm test           # run the tests
 npm run build      # type-check and build to dist/ (includes the service worker)

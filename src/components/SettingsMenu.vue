@@ -276,6 +276,7 @@ fieldset + fieldset {
   height: 16px;
   border-radius: 50%;
   background: var(--switch-thumb);
+  /* stylelint-disable-next-line function-disallowed-list -- the knob's shadow is the same in both themes */
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
   transition: transform 0.15s;
 }
