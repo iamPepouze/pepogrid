@@ -30,6 +30,8 @@ export default defineConfig(
     },
   },
   { files: ['src/**/*.{ts,vue}'], rules: { 'no-restricted-syntax': ['error', DIGIT_SHIFT] } },
+  // CODING_STANDARDS.md C11: a template's words come from `t`.
+  { files: ['src/**/*.vue'], rules: { 'vue/no-bare-strings-in-template': ['error'] } },
   // src/lib is pure TypeScript, shared with the bank scripts and the tests.
   // Its no-restricted-syntax replaces the one above, so it repeats DIGIT_SHIFT.
   {
