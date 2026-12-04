@@ -12,6 +12,15 @@ export const ALLOWED = {
   U19: {
     'the game, solved at 320x2': '#167',
   },
+  U14: {},
+  U15: {
+    'the settings menu at 320x1': '#169',
+    'the settings menu at 400x1': '#169',
+    'the settings menu at 1200': '#169',
+    'the settings menu at 320x2': '#169',
+    'the settings menu at 400x2': '#169',
+    'the difficulty menu at 1200': '#170',
+  },
   U18: {},
   U21: {
     'the game at 320x1': '#168',

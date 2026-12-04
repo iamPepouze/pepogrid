@@ -1,7 +1,7 @@
 ---
 name: drive-app
 model: inherit
-description: "Drive PepoGrid in a real browser. Use to see a UI change working, or to check focus, an animation or an update."
+description: "Drive PepoGrid in a real browser. Use to see a UI change working, or to check an animation or an update."
 ---
 
 ## Steps
@@ -57,7 +57,7 @@ To assert one is running, list `document.getAnimations().map((a) => a.animationN
 
 ## Focus
 
-Log `await app.focused()` after each step that should move focus (open, cancel, confirm). The browser is Chromium, which focuses a button on click; Safari doesn't, so a Safari tap is checked in the component tests, which click without focusing first.
+`npm run test:browser` holds U14 and U15 for every screen of the ux skill's Audit list ([focus.spec.mjs](../../../browser-tests/focus.spec.mjs)), so a focus change adds or updates a test there. To see where focus goes while writing it, log `await app.focused()` after each step that should move focus (open, cancel, confirm). The browser is Chromium, which focuses a button on click; Safari doesn't, so a Safari tap is checked in the component tests, which click without focusing first.
 
 ## Updates
 
