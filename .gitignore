@@ -1,5 +1,8 @@
 node_modules
 dist
+# Playwright's output (npm run test:browser)
+playwright-report/
+test-results/
 *.local
 .vite
 

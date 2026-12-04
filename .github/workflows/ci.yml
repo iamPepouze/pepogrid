@@ -49,4 +49,14 @@ jobs:
       - name: Rerun changed tests under fixed seeds
         if: github.event_name == 'pull_request'
         run: scripts/test-seeds.sh origin/main
+      # The browser tests drive the runner's preinstalled Edge (playwright.config.mjs), so nothing downloads a browser.
+      - name: Browser tests
+        run: npm run test:browser
+      - name: Upload the browser-test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
       - run: npm run build
