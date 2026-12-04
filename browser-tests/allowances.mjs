@@ -1,0 +1,39 @@
+// Known failures of the browser tests, each allowed with the issue that tracks it, in the shape of
+// scripts/contrast.mjs's ALLOWED: CI stays green until the fix lands, and an allowed entry that now passes
+// fails the suite, so its entry gets removed. Tickets for other rules add a key under ALLOWED, not a new mechanism.
+import { test } from '@playwright/test'
+
+/**
+ * Rule (as UX_STANDARDS.md names it) -> `<screen> at <size label>` -> the issue tracking the failure.
+ * Screens are `SCREENS`' keys in screens.mjs, size labels `SIZES`' in helpers.mjs.
+ * @type {Record<string, Record<string, string>>}
+ */
+export const ALLOWED = {
+  U19: {
+    'the game, solved at 320x2': '#167',
+  },
+}
+
+/** The key an allowance has for a check. */
+export const allowanceKey = (screen, size) => `${screen} at ${size.label}`
+
+/**
+ * Judges one check of `rule` on `screen` at `size`, given what it found (`failures`, a list; empty means it
+ * passed). An unallowed failure fails the test with what it found. An allowed one passes and is reported
+ * as known (an annotation, shown in the report). An allowed entry that found nothing fails: "passes now,
+ * so remove its #N allowance".
+ * @param {string} rule
+ * @param {string} screen
+ * @param {{ label: string }} size
+ * @param {unknown[]} failures
+ */
+export function settle(rule, screen, size, failures) {
+  const key = allowanceKey(screen, size)
+  const issue = ALLOWED[rule]?.[key]
+  if (!failures.length) {
+    if (issue) throw new Error(`${rule}: ${key} passes now, so remove its ${issue} allowance (browser-tests/allowances.mjs)`)
+    return
+  }
+  if (!issue) throw new Error(`${rule}: ${key} fails: ${JSON.stringify(failures)}. Fix it, or allow it with the issue that tracks it (browser-tests/allowances.mjs).`)
+  test.info().annotations.push({ type: 'known failure', description: `${rule}: ${key} ${issue}: ${JSON.stringify(failures)}` })
+}

@@ -214,7 +214,7 @@ export async function openGame({ reducedMotion = 'no-preference', viewport = { w
       }, FOCUS_TEXT_MAX),
     /**
      * Text cut off or spilling: every button whose content is wider than it or that passes the viewport's
-     * edge, and every other element holding its own text that is wider than its own box (it spills into
+     * edge, and every other element holding its own text (a 1px, screen-reader-only one excepted) that is wider than its own box (it spills into
      * its neighbour) or runs past its card (`.card`, `.surface`) or the viewport. Inside a lesson grid's cell
      * (`.grid-cell`; the board's cells are buttons, checked only for width), text taller than its box, or past
      * the cell's bottom, counts too: it spills into the cell below. A page wider than the viewport the
@@ -227,10 +227,18 @@ export async function openGame({ reducedMotion = 'no-preference', viewport = { w
           const { left, right } = el.getBoundingClientRect()
           return left < edge.left - 0.5 || right > edge.right + 0.5
         }
+        // Read out, never seen (a screen reader's live region, 1px wide): its text can't be clipped on screen.
+        const unseen = (el) => {
+          for (let e = el; e; e = e.parentElement) {
+            const { width, height } = e.getBoundingClientRect()
+            if (width <= 1 && height <= 1) return true
+          }
+          return false
+        }
         const viewport = { left: 0, right: innerWidth }
         const buttons = [...document.querySelectorAll('button')].filter((b) => b.scrollWidth > b.clientWidth || past(b, viewport))
         const text = [...document.querySelectorAll('body *:not(button, button *)')].filter((el) => {
-          if (!el.checkVisibility() || ![...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim())) return false
+          if (!el.checkVisibility() || unseen(el) || ![...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim())) return false
           // An inline element has no box width of its own to spill out of.
           const boxed = getComputedStyle(el).display !== 'inline'
           const spills = boxed && el.scrollWidth > el.clientWidth + 1
