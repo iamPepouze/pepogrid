@@ -31,4 +31,15 @@ describe('AppDialog', () => {
     expect(dialog.findAll('button').map((b) => b.text())).toEqual(['OK'])
     expect(document.activeElement).toBe(button(dialog, 'OK').element)
   })
+
+  it('keeps the accent look on its confirm button unless marked destructive', () => {
+    const dialog = mount(AppDialog, { props, attachTo: document.body })
+    expect(button(dialog, 'New game').classes()).not.toContain('destructive')
+  })
+
+  it('marks a destructive confirm button red, with focus still starting on Cancel', () => {
+    const dialog = mount(AppDialog, { props: { ...props, destructive: true }, attachTo: document.body })
+    expect(button(dialog, 'New game').classes()).toContain('destructive')
+    expect(document.activeElement).toBe(button(dialog, 'Cancel').element)
+  })
 })

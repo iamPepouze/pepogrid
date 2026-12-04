@@ -16,6 +16,8 @@ export interface DialogContent {
   live?: boolean
   /** While true, the confirm button is disabled: the dialog is working on the last press. Cancel stays, as a way out. */
   busy?: boolean
+  /** The confirm button wipes something that can't be undone: it looks the part, in `--danger`, not the accent of a safe confirmation. */
+  destructive?: boolean
 }
 
 defineProps<DialogContent>()
@@ -65,7 +67,7 @@ function onCancel(e: Event) {
         <button v-if="cancelLabel" type="button" ref="cancelButton" class="button" :aria-label="plain(cancelLabel)" @click="emit('close', false)">
           {{ cancelLabel }}
         </button>
-        <button type="button" ref="confirmButton" class="button primary" :aria-label="plain(confirmLabel)" :disabled="busy" @click="emit('close', true)">
+        <button type="button" ref="confirmButton" class="button primary" :class="{ destructive }" :aria-label="plain(confirmLabel)" :disabled="busy" @click="emit('close', true)">
           {{ confirmLabel }}
         </button>
       </div>
@@ -139,6 +141,12 @@ p {
 .button.primary {
   border-color: var(--accent);
   background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button.primary.destructive {
+  border-color: var(--danger);
+  background: var(--danger);
   color: var(--on-accent);
 }
 

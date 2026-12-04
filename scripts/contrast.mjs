@@ -62,6 +62,7 @@ const PAIRS = [
   ['--muted', '--badge-bg', TEXT, 'the Notes badge'],
   ['--on-accent', '--accent', TEXT, 'a selected tab or primary button'],
   ['--accent', '--on-accent', TEXT, 'the active Notes badge'],
+  ['--on-accent', '--danger', TEXT, "a destructive dialog's confirm button"],
   ['--user-digit', '--button-bg', TEXT, 'a number pad digit'],
   ['--note', '--button-bg', TEXT, 'a number pad digit in notes mode'],
   ['--accent-text', '--page', TEXT, 'the Install and Update pills'],
@@ -71,6 +72,7 @@ const PAIRS = [
   // States and controls (U12).
   ['--accent', '--page', UI, 'the focus ring, a selected tab'],
   ['--accent', '--button-bg', UI, 'a selected tab beside the others'],
+  ['--danger', '--button-bg', UI, 'a destructive confirm button against its dialog'],
   ['--switch-off', '--button-bg', UI, "the settings switch's track when off"],
   ['--switch-thumb', '--switch-off', UI, "the settings switch's thumb on its off track"],
   ['--switch-thumb', '--accent', UI, "the settings switch's thumb on its on track"],

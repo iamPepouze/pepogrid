@@ -97,6 +97,7 @@ describe('App', () => {
     await app.findAll('[role="menuitemradio"]').find((b) => b.text() === 'Hard')!.trigger('click')
     expect(app.find('dialog').text()).toContain('Start a new Hard game?')
     expect(app.find('dialog').text()).toContain('Your current Easy game will be lost.')
+    expect(dialogButton(app, 'New game').classes()).toContain('destructive')
     await dialogButton(app, 'New game').trigger('click')
     await settle()
     expect(game.difficulty).toBe('hard')
@@ -387,6 +388,7 @@ describe('App', () => {
 
       await reset.trigger('click')
       expect(app.find('dialog').text()).toContain('Reset statistics?')
+      expect(dialogButton(app, 'Reset').classes()).toContain('destructive')
       await dialogButton(app, 'Reset').trigger('click')
       await flushPromises()
 

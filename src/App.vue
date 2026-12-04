@@ -139,6 +139,7 @@ async function resetStatistics(trigger: HTMLButtonElement | null) {
     message: t.value.statistics.resetMessage,
     confirmLabel: t.value.statistics.resetConfirm,
     cancelLabel: t.value.common.cancel,
+    destructive: true,
   })
   if (!confirmed) {
     trigger?.focus()
@@ -196,6 +197,7 @@ async function startGame(difficulty: Difficulty, from: EventTarget | null) {
       message: t.value.app.newGameMessage(t.value.difficulty[game.difficulty]),
       confirmLabel: t.value.app.newGame,
       cancelLabel: t.value.common.cancel,
+      destructive: true,
     })
     if (!confirmed) {
       opener?.focus()
