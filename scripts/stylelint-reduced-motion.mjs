@@ -1,7 +1,9 @@
 /**
- * Stylelint rule for CODING_STANDARDS.md C3: a stylesheet with a keyframe animation, or a transition
- * longer than a quick control feedback, needs a `@media (prefers-reduced-motion: reduce)` block that
- * turns that kind of motion off (`animation: none`, `transition: none` or a zero duration).
+ * Stylelint rule for CODING_STANDARDS.md C3: a keyframe animation, or a transition longer than a quick
+ * control feedback, needs a `@media (prefers-reduced-motion: reduce)` block in the same stylesheet (the
+ * same `<style>` block of a .vue file) that resets the same selector: `animation: none`, `transition: none`
+ * or a zero duration. A reset on another selector doesn't count. Limit: a nested CSS rule is keyed on its
+ * own selector, not the resolved one (no `src` style nests today).
  * Wired in stylelint.config.js; tested in stylelint-reduced-motion.test.mjs.
  */
 import stylelint from 'stylelint'

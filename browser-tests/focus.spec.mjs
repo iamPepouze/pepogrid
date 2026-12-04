@@ -9,6 +9,9 @@ import { SCREENS, openScreen } from './screens.mjs'
 /** Most Tab presses a screen's walk takes before it must have come back round; more means focus is looping. */
 const WALK_LIMIT = 120
 
+/** Most Next presses the lesson-stepping test makes; a lesson has fewer steps, so more means Next never disables. */
+const STEP_LIMIT = 20
+
 /**
  * How focus is checked on the way back, for the screens that open from a control: how the player closes the
  * screen, the control they opened it with, and where focus must be once it is closed. Other screens are the
@@ -27,13 +30,14 @@ const RETURNS = {
   'Statistics with games': { close: closeWithBack, opener: 'button[aria-label="Statistics"]' },
   'the key technique on Next step': { close: closeWithBack, opener: '.controls .technique' },
   'the key technique on Hardest': { close: closeWithBack, opener: '.controls .technique' },
-  // A lesson sits in the key technique view, which closing it is Back.
+  // A lesson sits in the key technique view, which the player closes with Back.
   'a key technique lesson at its second step': { close: closeWithBack, opener: '.controls .technique' },
   'a key technique lesson with a collapsed section opened': { close: closeWithBack, opener: '.controls .technique' },
 }
 
 /**
- * Where focus lands when the player confirms or picks instead of cancelling (C8): the screen, how they
+ * Where the app sends focus when the player confirms or picks instead of cancelling (the board after Start,
+ * Play again or a difficulty pick, Back after Reset and Show, the tab after Reveal): the screen, how they
  * confirm, and a selector the focused element (or an ancestor) matches. The board is a grid with its own
  * tabindex, so a fresh game's focus is on `[role=grid]`.
  */
@@ -190,7 +194,7 @@ for (const [screen, { close, opener }] of Object.entries(RETURNS)) {
 
 for (const [name, { screen, confirm, lands }] of Object.entries(CONFIRMS)) {
   for (const size of SIZES) {
-    test(`${name} puts focus where C8 says, at ${size.describe}`, async ({ browser }) => {
+    test(`${name} puts focus where the app sends it, at ${size.describe}`, async ({ browser }) => {
       const app = await openScreen(screen, size, { browser })
       try {
         await confirm(app)
@@ -239,12 +243,74 @@ for (const size of SIZES) {
       }
       await press(stepper.locator('button').first())
       const next = stepper.locator('button').last()
-      for (let i = 0; i < 20 && !(await next.isDisabled()); i++) await press(next)
+      for (let i = 0; i < STEP_LIMIT && !(await next.isDisabled()); i++) await press(next)
       settle('U14', 'a key technique lesson, stepping', size, lost)
     } finally {
       await app.close()
     }
   })
+}
+
+/**
+ * The game screen's controls that disable themselves under the player's focus, each with how the player
+ * reaches the state just before and the button they then press with the keyboard.
+ */
+const SELF_DISABLING = {
+  'Undo': {
+    // One move on the board, so Undo empties the history.
+    async prepare(app) {
+      const save = await app.save()
+      const empty = save.values.findIndex((v, i) => v === 0 && save.puzzle[i] === 0)
+      await app.cell(empty).click()
+      await app.page.keyboard.press(String(save.solution[empty]))
+    },
+    button: (app) => app.page.getByRole('button', { name: 'Undo' }),
+  },
+  'Fill notes': {
+    // A fresh game has no notes, so one press fills them all and leaves nothing to fill.
+    async prepare() {},
+    button: (app) => app.page.locator('.controls .control', { hasText: 'Fill notes' }),
+  },
+  'a pad digit that completes its count': {
+    // Every cell filled but two, which hold different digits: placing one digit's last cell completes it.
+    async prepare(app) {
+      const save = await app.save()
+      const empties = save.puzzle.flatMap((p, i) => (p === 0 ? [i] : []))
+      const first = empties[0]
+      const second = empties.find((i) => save.solution[i] !== save.solution[first])
+      const values = save.solution.map((d, i) => (i === first || i === second ? 0 : d))
+      await app.page.evaluate((fields) => {
+        const g = JSON.parse(localStorage.getItem('pepogrid.game'))
+        localStorage.setItem('pepogrid.game', JSON.stringify({ ...g, ...fields, history: [], completed: false, selected: null }))
+      }, { values, notes: save.notes.map(() => 0) })
+      await app.page.reload()
+      await app.page.waitForSelector('.cell')
+      await app.cell(first).click()
+      app.digit = save.solution[first]
+    },
+    button: (app) => app.pad(app.digit),
+  },
+}
+
+for (const [name, { prepare, button }] of Object.entries(SELF_DISABLING)) {
+  for (const size of SIZES) {
+    test(`${name} keeps focus when it disables itself at ${size.describe}`, async ({ browser }) => {
+      const app = await openScreen('the game', size, { browser })
+      try {
+        await prepare(app)
+        const target = button(app)
+        await target.focus()
+        await app.page.keyboard.press('Enter')
+        expect(await target.isDisabled()).toBe(true)
+        // The browser fixes focus up at its next frame.
+        await app.page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+        const now = await app.focused()
+        settle('U14', `the game, ${name} disabling`, size, now === 'body' ? [`focus is lost when ${name} disables itself`] : [])
+      } finally {
+        await app.close()
+      }
+    })
+  }
 }
 
 test('every U14 and U15 allowance names a screen and a size the suite has', () => {
@@ -257,5 +323,6 @@ test('every U14 and U15 allowance names a screen and a size the suite has', () =
     }
   for (const name of Object.keys(CONFIRMS)) for (const size of SIZES) known.add(allowanceKey(name, size))
   for (const size of SIZES) known.add(allowanceKey('a key technique lesson, stepping', size))
+  for (const name of Object.keys(SELF_DISABLING)) for (const size of SIZES) known.add(allowanceKey(`the game, ${name} disabling`, size))
   for (const rule of ['U14', 'U15']) expect(Object.keys(ALLOWED[rule] ?? {}).filter((key) => !known.has(key))).toEqual([])
 })

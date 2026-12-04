@@ -18,6 +18,11 @@ export const ALLOWED = {
     'a key technique lesson, stepping at 1200': '#171',
     'a key technique lesson, stepping at 320x2': '#171',
     'a key technique lesson, stepping at 400x2': '#171',
+    ...Object.fromEntries(
+      ['Undo', 'Fill notes', 'a pad digit that completes its count'].flatMap((name) =>
+        ['320x1', '400x1', '1200', '320x2', '400x2'].map((size) => [`the game, ${name} disabling at ${size}`, '#172']),
+      ),
+    ),
   },
   U15: {
     'the settings menu at 320x1': '#169',
