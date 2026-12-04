@@ -4,7 +4,7 @@
  */
 export default {
   extends: ['stylelint-config-standard', 'stylelint-config-html/vue'],
-  plugins: [],
+  plugins: ['./scripts/stylelint-reduced-motion.mjs'],
   // A disable comment names its reason: `/* stylelint-disable rule -- why */`.
   reportDescriptionlessDisables: true,
   reportNeedlessDisables: true,
@@ -13,6 +13,9 @@ export default {
     'color-named': 'never',
     'color-no-hex': true,
     'function-disallowed-list': ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch', 'color', 'color-mix'],
+
+    // C3: a keyframe animation or a transition over 0.15s has a prefers-reduced-motion override.
+    'pepogrid/reduced-motion-override': true,
 
     // The standard config's rules that conflict with the current CSS are off, so no stylesheet is reformatted.
     'alpha-value-notation': null,
