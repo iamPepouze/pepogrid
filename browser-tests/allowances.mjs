@@ -12,6 +12,11 @@ export const ALLOWED = {
   U19: {
     'the game, solved at 320x2': '#167',
   },
+  U18: {},
+  U21: {
+    'the game at 320x1': '#168',
+    'the game, solved at 320x1': '#168',
+  },
 }
 
 /** The key an allowance has for a check. */
