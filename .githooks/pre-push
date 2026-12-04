@@ -4,6 +4,9 @@
 # red here instead of a CI round later.
 # Enabled per clone with `git config core.hooksPath .githooks`. It checks the checked-out branch,
 # whatever is pushed, and skips a branch whose changes since origin/main are all Markdown.
+# The browser tests reuse a dev server already on their port, so a second checkout (a worktree)
+# pushing on the default port can test another checkout's server and pass falsely: set
+# PEPOGRID_TEST_PORT to a port of its own there.
 set -euo pipefail
 
 base=origin/main
