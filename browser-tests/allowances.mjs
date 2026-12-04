@@ -12,7 +12,13 @@ export const ALLOWED = {
   U19: {
     'the game, solved at 320x2': '#167',
   },
-  U14: {},
+  U14: {
+    'a key technique lesson, stepping at 320x1': '#171',
+    'a key technique lesson, stepping at 400x1': '#171',
+    'a key technique lesson, stepping at 1200': '#171',
+    'a key technique lesson, stepping at 320x2': '#171',
+    'a key technique lesson, stepping at 400x2': '#171',
+  },
   U15: {
     'the settings menu at 320x1': '#169',
     'the settings menu at 400x1': '#169',

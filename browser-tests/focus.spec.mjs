@@ -27,7 +27,31 @@ const RETURNS = {
   'Statistics with games': { close: closeWithBack, opener: 'button[aria-label="Statistics"]' },
   'the key technique on Next step': { close: closeWithBack, opener: '.controls .technique' },
   'the key technique on Hardest': { close: closeWithBack, opener: '.controls .technique' },
+  // A lesson sits in the key technique view, which closing it is Back.
+  'a key technique lesson at its second step': { close: closeWithBack, opener: '.controls .technique' },
+  'a key technique lesson with a collapsed section opened': { close: closeWithBack, opener: '.controls .technique' },
 }
+
+/**
+ * Where focus lands when the player confirms or picks instead of cancelling (C8): the screen, how they
+ * confirm, and a selector the focused element (or an ancestor) matches. The board is a grid with its own
+ * tabindex, so a fresh game's focus is on `[role=grid]`.
+ */
+const confirmWithPrimary = (app) => app.page.locator('dialog[open] .button.primary').click()
+const CONFIRMS = {
+  'the New game dialog, confirming (Start)': { screen: 'the New game dialog', confirm: confirmWithPrimary, lands: '[role=grid]' },
+  'the Reset statistics dialog, confirming (Reset)': { screen: 'the Reset statistics dialog', confirm: confirmWithPrimary, lands: '.back-button' },
+  'the key technique dialog on Next step, confirming (Show)': { screen: 'the key technique dialog on Next step', confirm: confirmWithPrimary, lands: '.back-button' },
+  'the key technique dialog on Hardest, confirming (Reveal)': { screen: 'the key technique dialog on Hardest', confirm: confirmWithPrimary, lands: '#key-technique-tab-hardest' },
+  'the difficulty menu, picking a difficulty': { screen: 'the difficulty menu', confirm: (app) => app.page.locator('[role=menuitemradio]:not(.checked)').first().click(), lands: '[role=grid]' },
+  'the game, solved, pressing Play again': { screen: 'the game, solved', confirm: (app) => app.page.locator('.win button').click(), lands: '[role=grid]' },
+}
+
+/** How long a confirm path has for focus to land: a new game loads first. */
+const LANDING_WAIT_MS = 5000
+
+/** Screens whose dialog opens with a Cancel button: showModal() would focus the first focusable element, and AppDialog picks Cancel. */
+const CANCEL_DIALOGS = ['the New game dialog', 'the Reset statistics dialog', 'the key technique dialog on Next step', 'the key technique dialog on Hardest']
 
 /** Describes the focused element (or `body`) as the walk records it. Runs in the page. */
 function describeFocus() {
@@ -164,12 +188,74 @@ for (const [screen, { close, opener }] of Object.entries(RETURNS)) {
   }
 }
 
+for (const [name, { screen, confirm, lands }] of Object.entries(CONFIRMS)) {
+  for (const size of SIZES) {
+    test(`${name} puts focus where C8 says, at ${size.describe}`, async ({ browser }) => {
+      const app = await openScreen(screen, size, { browser })
+      try {
+        await confirm(app)
+        const landed = await app.page.waitForFunction((selector) => !!document.activeElement?.closest(selector), lands, { timeout: LANDING_WAIT_MS }).then(() => true, () => false)
+        settle('U14', name, size, landed ? [] : [`focus is on ${await app.focused()}, not on ${lands}`])
+      } finally {
+        await app.close()
+      }
+    })
+  }
+}
+
+// A browser, unlike happy-dom, applies `autofocus` inside showModal(): the first focusable element takes focus
+// before AppDialog's own focus() call, so a dialog with a Cancel button must end with Cancel focused.
+for (const screen of CANCEL_DIALOGS) {
+  for (const size of SIZES) {
+    test(`${screen} opens with focus on Cancel at ${size.describe}`, async ({ browser }) => {
+      const app = await openScreen(screen, size, { browser })
+      try {
+        const onCancel = await app.page.evaluate(() => document.activeElement?.matches('dialog[open] .actions .button:not(.primary)') ?? false)
+        settle('U14', `${screen}, opening`, size, onCancel ? [] : [`focus is on ${await app.focused()}, not Cancel`])
+      } finally {
+        await app.close()
+      }
+    })
+  }
+}
+
+// A browser drops focus from a button that becomes disabled, unlike happy-dom. A control that disables itself
+// under the player's focus must hand focus on, or a keyboard player restarts from the top of the page.
+for (const size of SIZES) {
+  test(`a lesson's Previous and Next keep focus when they disable themselves at ${size.describe}`, async ({ browser }) => {
+    const app = await openScreen('a key technique lesson at its second step', size, { browser })
+    try {
+      const stepper = app.page.locator('.lesson-example').first().locator('.stepper')
+      const lost = []
+      const press = async (button) => {
+        await button.focus()
+        await app.page.keyboard.press('Enter')
+        if (await button.isDisabled()) {
+          // The browser fixes focus up at its next frame.
+          await app.page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+          const now = await app.focused()
+          if (now === 'body') lost.push(`focus is lost when ${(await button.textContent()).trim()} disables itself`)
+        }
+      }
+      await press(stepper.locator('button').first())
+      const next = stepper.locator('button').last()
+      for (let i = 0; i < 20 && !(await next.isDisabled()); i++) await press(next)
+      settle('U14', 'a key technique lesson, stepping', size, lost)
+    } finally {
+      await app.close()
+    }
+  })
+}
+
 test('every U14 and U15 allowance names a screen and a size the suite has', () => {
   const known = new Set()
   for (const screen of Object.keys(SCREENS))
     for (const size of SIZES) {
       known.add(allowanceKey(screen, size))
       known.add(allowanceKey(`${screen}, closing`, size))
+      known.add(allowanceKey(`${screen}, opening`, size))
     }
+  for (const name of Object.keys(CONFIRMS)) for (const size of SIZES) known.add(allowanceKey(name, size))
+  for (const size of SIZES) known.add(allowanceKey('a key technique lesson, stepping', size))
   for (const rule of ['U14', 'U15']) expect(Object.keys(ALLOWED[rule] ?? {}).filter((key) => !known.has(key))).toEqual([])
 })
