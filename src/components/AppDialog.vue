@@ -147,7 +147,7 @@ p {
 .button.primary.destructive {
   border-color: var(--danger);
   background: var(--danger);
-  color: var(--on-danger);
+  color: var(--on-accent);
 }
 
 @media (hover: hover) {

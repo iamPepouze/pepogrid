@@ -62,7 +62,7 @@ const PAIRS = [
   ['--muted', '--badge-bg', TEXT, 'the Notes badge'],
   ['--on-accent', '--accent', TEXT, 'a selected tab or primary button'],
   ['--accent', '--on-accent', TEXT, 'the active Notes badge'],
-  ['--on-danger', '--danger', TEXT, "a destructive dialog's confirm button"],
+  ['--on-accent', '--danger', TEXT, "a destructive dialog's confirm button"],
   ['--user-digit', '--button-bg', TEXT, 'a number pad digit'],
   ['--note', '--button-bg', TEXT, 'a number pad digit in notes mode'],
   ['--accent-text', '--page', TEXT, 'the Install and Update pills'],
