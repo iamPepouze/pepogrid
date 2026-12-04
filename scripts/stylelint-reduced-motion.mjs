@@ -71,6 +71,13 @@ function offOf(decl) {
   return null
 }
 
+/** The selectors of the rule a declaration sits in, whitespace collapsed: a reset counts only for the selector that declares the motion. */
+function selectorsOf(decl) {
+  let rule = decl.parent
+  while (rule && rule.type !== 'rule') rule = rule.parent
+  return (rule?.selector ?? '').split(',').map((s) => s.trim().replace(/\s+/g, ' '))
+}
+
 const rule = (primary) => (root, result) => {
   if (!stylelint.utils.validateOptions(result, ruleName, { actual: primary })) return
 
@@ -79,14 +86,15 @@ const rule = (primary) => (root, result) => {
     if (!isReducedMotion(atRule)) return
     atRule.walkDecls((decl) => {
       const kind = offOf(decl)
-      if (kind) turnedOff.add(kind)
+      if (kind) for (const selector of selectorsOf(decl)) turnedOff.add(`${kind} ${selector}`)
     })
   })
 
   root.walkDecls((decl) => {
     for (let p = decl.parent; p; p = p.parent) if (p.type === 'atrule' && isReducedMotion(p)) return
     const kind = motionOf(decl)
-    if (kind && !turnedOff.has(kind)) {
+    // Each selector the declaration applies to needs its own reset.
+    if (kind && !selectorsOf(decl).every((selector) => turnedOff.has(`${kind} ${selector}`))) {
       stylelint.utils.report({ ruleName, result, node: decl, message: messages[kind] })
     }
   })
