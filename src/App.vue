@@ -347,6 +347,7 @@ onBeforeUnmount(() => {
   <div ref="appEl" class="app">
     <header ref="headerEl" class="topbar">
       <div class="brand">
+        <!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the product name, the same in every language -->
         <h1>PepoGrid</h1>
         <p class="tagline">{{ t.app.tagline }}</p>
       </div>
@@ -408,6 +409,7 @@ onBeforeUnmount(() => {
       <div class="status-area">
         <div class="status">
           <span>{{ t.app.mistakes }} <strong>{{ game.mistakes }}</strong></span>
+          <!-- eslint-disable-next-line vue/no-bare-strings-in-template -- SE is Sudoku Explainer's name for its rating, kept in every language -->
           <span v-if="shownRating" class="rating" :title="t.app.ratingTitle">SE {{ formatTenths(shownRating.se) }}</span>
           <span class="timer" :aria-label="t.app.elapsedTime">{{ time }}</span>
         </div>
@@ -415,8 +417,10 @@ onBeforeUnmount(() => {
           <p>
             <strong>{{ t.app.solved }}</strong> {{ t.app.solvedSummary(t.difficulty[game.difficulty], time, game.mistakes) }}
             <span v-if="shownRating" class="win-rating">
+              <!-- eslint-disable vue/no-bare-strings-in-template -- SE and HoDoKu are the two rating tools' names, kept in every language -->
               SE {{ formatTenths(shownRating.se) }} · HoDoKu {{ shownRating.hodokuScore }}
               ({{ HODOKU_LABELS[shownRating.hodokuLevel] }}) · {{ t.app.hardest }} {{ techniqueName(shownRating.hardest) }}
+              <!-- eslint-enable vue/no-bare-strings-in-template -->
             </span>
           </p>
           <button type="button" :disabled="game.loading" @click="startGame(game.difficulty, $event.currentTarget)">{{ t.app.playAgain }}</button>
@@ -431,8 +435,10 @@ onBeforeUnmount(() => {
       <NumberPad ref="padComponent" class="pad-area" :class="{ pinned: padPinned }" />
 
       <p class="hints">
+        <!-- eslint-disable vue/no-bare-strings-in-template -- the keys' own caps (1, 9, N, F, Z), the same in every language -->
         <kbd>1</kbd>–<kbd>9</kbd> {{ t.hints.place }} · <kbd>{{ t.hints.shift }}</kbd>+{{ t.hints.digit }} {{ t.hints.note }} · <kbd>N</kbd> {{ t.hints.notesMode }} ·
         <kbd>F</kbd> {{ t.hints.fillNotes }} · <kbd>{{ t.hints.del }}</kbd> {{ t.hints.erase }} · <kbd>{{ t.hints.ctrl }}</kbd>+<kbd>Z</kbd> {{ t.hints.undo }} · {{ t.hints.arrows }}
+        <!-- eslint-enable vue/no-bare-strings-in-template -->
       </p>
     </main>
   </div>

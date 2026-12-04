@@ -142,7 +142,9 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
       </fieldset>
       <button v-if="canPaste" ref="pasteEntry" type="button" class="paste-entry" @click="pasteOpen = true">{{ t.transfer.paste.entry }}</button>
       <p class="credit">
+        <!-- eslint-disable vue/no-bare-strings-in-template -- the copyright line names its owner, not a translated word -->
         © 2026 Pepouze ·
+        <!-- eslint-enable vue/no-bare-strings-in-template -->
         <a :href="LICENSE_URL" target="_blank" rel="noopener">{{ t.settings.license }}</a>
       </p>
     </div>
