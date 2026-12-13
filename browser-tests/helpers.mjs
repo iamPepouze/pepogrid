@@ -56,6 +56,27 @@ export function result(fields = {}) {
 /** The saved game (`pepogrid.game`, see src/stores/game.ts), or null before one exists. */
 const readSave = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('pepogrid.game') ?? 'null'))
 
+let reloadCount = 0
+
+/**
+ * Reloads `page` with localStorage edited before the app's own scripts run: `storage` sets keys (objects as JSON),
+ * and `game` is merged into the saved game (`pepogrid.game`). An edit made with `page.evaluate` before a reload can be
+ * undone: the app's one-second timer rewrites the whole saved game (`elapsed` ticks), and that write can land
+ * after the edit. This init script applies once, on the next load, and a later reload leaves it alone.
+ * @param {import('playwright-core').Page} page
+ * @param {{ storage?: Record<string, unknown>, game?: Record<string, unknown> }} edits
+ */
+export async function reloadWith(page, { storage = {}, game } = {}) {
+  const id = `pepogrid-reload-${reloadCount++}`
+  await page.addInitScript(({ id, entries, game }) => {
+    if (sessionStorage.getItem(id)) return
+    sessionStorage.setItem(id, '1')
+    for (const [key, value] of entries) localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value))
+    if (game) localStorage.setItem('pepogrid.game', JSON.stringify({ ...JSON.parse(localStorage.getItem('pepogrid.game')), ...game }))
+  }, { id, entries: Object.entries(storage), game })
+  await page.reload()
+}
+
 /**
  * Fills `grid` (81 numbers, 0 for empty) by backtracking; returns it, or null when it has no solution.
  * A solver of its own, since Node can't import src/lib's `solve`: sudoku.ts imports `./grid` with no file extension.
@@ -119,13 +140,9 @@ export async function openGame({ reducedMotion = 'no-preference', viewport = { w
   }
   await page.goto(URL)
   await ready()
-  const entries = Object.entries(storage)
-  if (entries.length) {
+  if (Object.keys(storage).length) {
     // Seeded after a first load and read on a reload: on a fresh profile, main.ts's schema check drops saved results.
-    await page.evaluate((list) => {
-      for (const [key, value] of list) localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value))
-    }, entries)
-    await page.reload()
+    await reloadWith(page, { storage })
     await ready()
   }
 
@@ -155,11 +172,7 @@ export async function openGame({ reducedMotion = 'no-preference', viewport = { w
         puzzle: [...p.puzzle].map(Number), values, solution: solve(values.slice()),
         notes: p.candidates.map((c) => [...c].reduce((mask, d) => mask | (1 << Number(d)), 0)),
       }
-      await page.evaluate((fields) => {
-        const g = JSON.parse(localStorage.getItem('pepogrid.game'))
-        localStorage.setItem('pepogrid.game', JSON.stringify({ ...g, ...fields, history: [], completed: false, selected: null }))
-      }, game)
-      await page.reload()
+      await reloadWith(page, { game: { ...game, history: [], completed: false, selected: null } })
       await ready()
     },
     /** Board cell `i`, row-major from 0. */

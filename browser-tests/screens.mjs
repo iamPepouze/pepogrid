@@ -2,7 +2,7 @@
 // player gets there. `openScreen(name, size, { browser })` opens the game at a size and goes to the screen;
 // a spec loops over `SCREENS` and `SIZES` to check one rule on every screen (`reflow.spec.mjs` does U19).
 // *Update* shows only on a build, so drive-app's Updates section keeps it.
-import { openGame, result } from './helpers.mjs'
+import { openGame, reloadWith, result } from './helpers.mjs'
 
 /** The key technique's confirmation dialogs name this button; both are the dialog's `Show` or `Reveal`. */
 const CONFIRM = 'dialog[open] .button.primary'
@@ -46,12 +46,13 @@ export const SCREENS = {
   'the game, solved': {
     open: async (app) => {
       // Master with a rating that reads long, so the banner shows its longest line (SE, HoDoKu, the hardest technique).
-      await app.page.evaluate(() => {
-        const g = JSON.parse(localStorage.getItem('pepogrid.game'))
-        const rating = { ...g.rating, se: 8, hodokuScore: 12345, hodokuLevel: 'extreme', hardest: 'Bidirectional Cycle' }
-        localStorage.setItem('pepogrid.game', JSON.stringify({ ...g, difficulty: 'master', rating, values: g.solution, notes: g.solution.map(() => 0), history: [], completed: true, selected: null }))
+      const { rating, solution } = await app.save()
+      await reloadWith(app.page, {
+        game: {
+          difficulty: 'master', rating: { ...rating, se: 8, hodokuScore: 12345, hodokuLevel: 'extreme', hardest: 'Bidirectional Cycle' },
+          values: solution, notes: solution.map(() => 0), history: [], completed: true, selected: null,
+        },
       })
-      await app.page.reload()
       await app.page.locator('.win').waitFor()
     },
   },
