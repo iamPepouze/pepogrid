@@ -43,6 +43,7 @@ export default defineConfig({
   test: {
     setupFiles: ['src/test-setup.ts'],
     // Agents' git worktrees hold whole copies of the repo, tests included.
-    exclude: [...configDefaults.exclude, '.claude/worktrees/**'],
+    // browser-tests holds Playwright specs, which npm run test:browser runs.
+    exclude: [...configDefaults.exclude, '.claude/worktrees/**', 'browser-tests/**'],
   },
 })

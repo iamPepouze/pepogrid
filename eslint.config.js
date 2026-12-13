@@ -14,7 +14,7 @@ const DIGIT_SHIFT = {
 const BROWSER_GLOBALS = ['window', 'document', 'navigator', 'localStorage', 'sessionStorage', 'location', 'HTMLElement']
 
 export default defineConfig(
-  { ignores: ['dist/', 'dev-dist/', 'tools/', '.claude/worktrees/'] },
+  { ignores: ['dist/', 'dev-dist/', 'tools/', '.claude/worktrees/', 'playwright-report/', 'test-results/'] },
   tseslint.configs.recommended,
   pluginVue.configs['flat/essential'],
   // <script setup lang="ts"> blocks need the TypeScript parser inside vue-eslint-parser.
@@ -30,6 +30,8 @@ export default defineConfig(
     },
   },
   { files: ['src/**/*.{ts,vue}'], rules: { 'no-restricted-syntax': ['error', DIGIT_SHIFT] } },
+  // CODING_STANDARDS.md C11: a template's words come from `t`.
+  { files: ['src/**/*.vue'], rules: { 'vue/no-bare-strings-in-template': ['error'] } },
   // src/lib is pure TypeScript, shared with the bank scripts and the tests.
   // Its no-restricted-syntax replaces the one above, so it repeats DIGIT_SHIFT.
   {

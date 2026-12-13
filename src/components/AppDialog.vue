@@ -94,6 +94,7 @@ function onCancel(e: Event) {
 }
 
 .dialog::backdrop {
+  /* stylelint-disable-next-line function-disallowed-list -- the scrim is the same dark veil in both themes */
   background: rgb(0 0 0 / 0.45);
 }
 

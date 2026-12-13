@@ -142,7 +142,9 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
       </fieldset>
       <button v-if="canPaste" ref="pasteEntry" type="button" class="paste-entry" @click="pasteOpen = true">{{ t.transfer.paste.entry }}</button>
       <p class="credit">
+        <!-- eslint-disable vue/no-bare-strings-in-template -- the copyright line names its owner, not a translated word -->
         © 2026 Pepouze ·
+        <!-- eslint-enable vue/no-bare-strings-in-template -->
         <a :href="LICENSE_URL" target="_blank" rel="noopener">{{ t.settings.license }}</a>
       </p>
     </div>
@@ -276,6 +278,7 @@ fieldset + fieldset {
   height: 16px;
   border-radius: 50%;
   background: var(--switch-thumb);
+  /* stylelint-disable-next-line function-disallowed-list -- the knob's shadow is the same in both themes */
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
   transition: transform 0.15s;
 }
