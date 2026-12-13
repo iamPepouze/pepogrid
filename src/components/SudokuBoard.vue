@@ -236,7 +236,8 @@ function cellLabel(i: number) {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--accent);
+  /* Clear at the centre, so the digit keeps its plain fill even swelled to 1.15×. That is what keeps its text contrast (U11): `npm run contrast` can't measure it. */
+  background: radial-gradient(circle farthest-corner, transparent 58%, var(--accent));
   opacity: 0;
   pointer-events: none;
   animation: glow var(--glow-duration) ease-in-out var(--glow-delay, 0ms);
@@ -253,12 +254,12 @@ function cellLabel(i: number) {
     settle var(--glow-duration) ease-in-out var(--glow-delay, 0ms) backwards;
 }
 
-/* The wash stays inside the selected cell's ring, so it can't dilute the ring's contrast. */
+/* The glow stays inside the selected cell's ring, so it can't dilute the ring's contrast. */
 .cell.selected.glow::before {
   inset: 2px;
 }
 
-/* A soft wash of color and a gentle swell, played when a digit or unit becomes complete. */
+/* A soft glow of color and a gentle swell, played when a digit or unit becomes complete. */
 @keyframes glow {
   40% {
     opacity: 0.28;
