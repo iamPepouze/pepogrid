@@ -48,8 +48,9 @@ function inPlaceEdit() {
 }
 
 // The one in-place edit allowed on a branch file: `sed -i '<script>' <path>/.scratch/<file>`. The script is
-// single-quoted, so the shell expands nothing in it, and nothing else may follow.
-const BRANCH_FILE_EDIT = /^\s*sed\s+-i\s+'[^']*'\s+((?:[^\s'"`$;&|<>]*[/\\])?\.scratch[/\\][^\s'"`$;&|<>]+)\s*$/
+// single-quoted, so the shell expands nothing in it, and nothing else may follow. The path takes plain
+// characters only, so no backslash, brace, glob or `~` lets the shell turn it into another file.
+const BRANCH_FILE_EDIT = /^\s*sed[ \t]+-i[ \t]+'[^']*'[ \t]+((?:[\w.:/-]*\/)?\.scratch\/[\w./-]+)\s*$/
 
 /**
  * Whether the command is the one shape of in-place edit allowed on `.scratch/`, which holds the gitignored
@@ -59,7 +60,7 @@ const BRANCH_FILE_EDIT = /^\s*sed\s+-i\s+'[^']*'\s+((?:[^\s'"`$;&|<>]*[/\\])?\.s
  */
 function editsOnlyBranchFiles() {
   const path = BRANCH_FILE_EDIT.exec(command)?.[1]
-  return path !== undefined && !/[$`]/.test(command) && !path.split(/[/\\]/).includes('..')
+  return path !== undefined && !/[$`]/.test(command) && !path.split('/').includes('..')
 }
 
 if ((runsPython && pythonWrites) || nodeWrite() || inPlaceEdit()) {

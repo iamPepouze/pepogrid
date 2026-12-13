@@ -74,6 +74,14 @@ describe('the scripted-writes hook', () => {
     expect(run('sed -i \'s/a/b/\' .scratch/../src/App.vue')).toBe('deny')
   })
 
+  it('denies sed -i on a path whose backslash the shell drops to climb out of .scratch/', () => {
+    expect(run('sed -i \'s/a/b/\' .scratch/.\\./src/App.vue')).toBe('deny')
+  })
+
+  it('denies sed -i on a path whose braces the shell expands to a repo file', () => {
+    expect(run('sed -i \'s/a/b/\' {src/App.vue,./.scratch/x}')).toBe('deny')
+  })
+
   it('denies sed -i on a quoted repo file next to a quoted script', () => {
     expect(run('sed -i \'s/.scratch\\//x/\' "src/App.vue"')).toBe('deny')
   })
