@@ -2,8 +2,8 @@
 // should be Edit tool calls. On Windows, Python's default code page turns a `’` into byte 0x92 and its
 // text mode can rewrite line endings, and multi-site replace scripts abort halfway on one stale string.
 // Denied: Python with a file write in the command's text; `node -e` whose text calls a write function;
-// `node <file>` whose file text does; `sed -i` / `perl -i` on a path outside the scratchpad and the
-// gitignored `.scratch/` branch files.
+// `node <file>` whose file text does; `sed -i` / `perl -i` on a path outside the scratchpad, unless it
+// is one call that edits only the gitignored `.scratch/` branch files.
 // The literal text `many-files` (`// many-files`, `# many-files`) in node text or a sed/perl command
 // allows it: the same mechanical change across many files. Python has no marker.
 // It sees text only: paths computed at run time and shell redirects get through, so `npm run lint`'s
@@ -39,14 +39,34 @@ function nodeWrite() {
   }
 }
 
-/** Whether the command edits in place with sed or perl, on a path outside the scratchpad and `.scratch/`. */
+/** Whether the command edits in place with sed or perl, outside the scratchpad and the branch files. */
 function inPlaceEdit() {
   const inPlace = new RegExp(`${commandWord('sed|perl')}\\s+(?:[^\\s;&|]+\\s+)*?(-[a-zA-Z]*i\\S*|--in-place\\S*)(?=\\s|$)`, 'm')
   if (!inPlace.test(command) || command.includes(MARKER)) return false
   const text = command.replaceAll('\\', '/').toLowerCase()
-  // `.scratch/` holds the gitignored branch files, so nothing written there reaches a commit.
-  const branchFile = /(^|[\s'"=/])\.scratch\//.test(text)
-  return !(branchFile || text.includes('/scratchpad/') || text.includes(tmpdir().replaceAll('\\', '/').toLowerCase()))
+  return !(editsOnlyBranchFiles() || text.includes('/scratchpad/') || text.includes(tmpdir().replaceAll('\\', '/').toLowerCase()))
+}
+
+/**
+ * Whether the command is one sed or perl call whose every file operand sits in `.scratch/`, which holds
+ * the gitignored branch files: nothing written there reaches a commit. A chained command, or any operand
+ * elsewhere, doesn't count, since a `.scratch/` mention must not carry a repo edit through.
+ */
+function editsOnlyBranchFiles() {
+  if (/[;&|<>\n]/.test(command.replace(/'[^']*'|"(?:\\.|[^"])*"/g, ''))) return false
+  const tokens = [...command.trim().matchAll(/'([^']*)'|"((?:\\.|[^"])*)"|(\S+)/g)].map((m) => m[1] ?? m[2] ?? m[3])
+  const operands = []
+  let scriptGiven = false
+  for (let i = 1; i < tokens.length; i++) {
+    const token = tokens[i]
+    if (/^(-[a-zA-Z]*[ef]|--expression|--file)$/.test(token)) {
+      scriptGiven = true
+      i++
+    } else if (!token.startsWith('-')) operands.push(token)
+  }
+  // Without -e or -f, sed's first operand is its script.
+  const files = scriptGiven ? operands : operands.slice(1)
+  return files.length > 0 && files.every((file) => /(^|\/)\.scratch\//.test(file.replaceAll('\\', '/')))
 }
 
 if ((runsPython && pythonWrites) || nodeWrite() || inPlaceEdit()) {

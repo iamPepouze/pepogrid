@@ -54,6 +54,26 @@ describe('the scripted-writes hook', () => {
     expect(run('sed -i \'s/^Reviewed up to: .*/Reviewed up to: abc/\' .scratch/feat-x.md')).toBe('allow')
   })
 
+  it('allows the Reviewed up to: update on a branch file', () => {
+    expect(run('sed -i "s/^Reviewed up to: .*/Reviewed up to: $(git rev-parse HEAD)/" .scratch/feat-x.md')).toBe('allow')
+  })
+
+  it('denies sed -i on a quoted repo file next to a quoted script', () => {
+    expect(run('sed -i \'s/.scratch\\//x/\' "src/App.vue"')).toBe('deny')
+  })
+
+  it('denies sed -i on a repo file and a branch file together', () => {
+    expect(run('sed -i \'s/a/b/\' src/App.vue .scratch/x.md')).toBe('deny')
+  })
+
+  it('denies sed -i on a repo file chained after a branch file mention', () => {
+    expect(run('cat .scratch/x.md && sed -i \'s/a/b/\' src/App.vue')).toBe('deny')
+  })
+
+  it('denies sed -i on a repo file whose expression mentions .scratch/', () => {
+    expect(run('sed -i \'s/.scratch\\//x/\' src/App.vue')).toBe('deny')
+  })
+
   it('denies sed -i on a repo file whose path only contains .scratch', () => {
     expect(run('sed -i \'s/a/b/\' src/notes.scratch/App.vue')).toBe('deny')
   })
