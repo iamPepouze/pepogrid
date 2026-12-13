@@ -3,7 +3,7 @@
 // uncovered) on every screen in the ux skill's Audit list. A known failure is allowed in allowances.mjs.
 import { expect, test } from '@playwright/test'
 import { ALLOWED, allowanceKey, settle } from './allowances.mjs'
-import { SIZES } from './helpers.mjs'
+import { SIZES, reloadWith } from './helpers.mjs'
 import { SCREENS, openScreen } from './screens.mjs'
 
 /** Most Tab presses a screen's walk takes before it must have come back round; more means focus is looping. */
@@ -279,11 +279,7 @@ const SELF_DISABLING = {
       const first = empties[0]
       const second = empties.find((i) => save.solution[i] !== save.solution[first])
       const values = save.solution.map((d, i) => (i === first || i === second ? 0 : d))
-      await app.page.evaluate((fields) => {
-        const g = JSON.parse(localStorage.getItem('pepogrid.game'))
-        localStorage.setItem('pepogrid.game', JSON.stringify({ ...g, ...fields, history: [], completed: false, selected: null }))
-      }, { values, notes: save.notes.map(() => 0) })
-      await app.page.reload()
+      await reloadWith(app.page, { game: { values, notes: save.notes.map(() => 0), history: [], completed: false, selected: null } })
       await app.page.waitForSelector('.cell')
       await app.cell(first).click()
       app.digit = save.solution[first]

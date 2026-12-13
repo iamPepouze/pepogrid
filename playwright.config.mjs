@@ -6,6 +6,10 @@ import { PORT, URL } from './browser-tests/helpers.mjs'
 export default defineConfig({
   testDir: 'browser-tests',
   testMatch: '*.spec.mjs',
+  // Every test in parallel. Four workers locally: Playwright's default (half the cores) starts so many
+  // browsers on a big machine that it slows the whole computer and tests fail under the load. CI keeps the default.
+  fullyParallel: true,
+  workers: process.env.CI ? undefined : 4,
   forbidOnly: !!process.env.CI,
   // The report CI uploads on a failure; locally the list says enough.
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
