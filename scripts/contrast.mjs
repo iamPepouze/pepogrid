@@ -11,8 +11,9 @@ const TEXT = 4.5
 const UI = 3
 
 /**
- * The completion glow's wash (`.cell.glow::before` in SudokuBoard.vue) is `--accent` over the cell at
- * up to this opacity, the `glow` keyframes' peak. A pair marked `GLOW` is checked on that blend.
+ * The completion glow (`.cell.glow::before` in SudokuBoard.vue) is `--accent` rising toward the cell's
+ * corners, at up to this opacity, the `glow` keyframes' peak. A pair marked `GLOW` is checked on that
+ * blend. No digit is paired with it: the glow stays clear of the digit, which this script can't measure.
  */
 const GLOW_OPACITY = 0.28
 const GLOW = 'in the glow'
@@ -22,17 +23,11 @@ const GLOW = 'in the glow'
  * the issue that tracks each. The minimum is part of the key, so a pair allowed as text is still held
  * to 3:1 as a control.
  */
-const ALLOWED = {
-  '--user-digit on --cell at 4.5 in the glow': '#95',
-  '--user-digit on --peer at 4.5 in the glow': '#95',
-  '--user-digit on --same-digit at 4.5 in the glow': '#95',
-  '--user-digit on --conflict at 4.5 in the glow': '#95',
-  '--user-digit on --selected at 4.5 in the glow': '#95',
-}
+const ALLOWED = {}
 
 /**
  * [foreground token, background token, minimum, what it is, GLOW when the background is under the
- * glow's wash], kept as UX_STANDARDS.md's **Checking** says. Disabled controls are exempt (WCAG
+ * glow], kept as UX_STANDARDS.md's **Checking** says. Disabled controls are exempt (WCAG
  * 1.4.3), so they aren't listed.
  */
 const PAIRS = [
@@ -41,11 +36,6 @@ const PAIRS = [
     ['--given-digit', bg, TEXT, 'a given'],
     ['--user-digit', bg, TEXT, "a player's digit"],
     ['--wrong-digit', bg, TEXT, 'a wrong digit'],
-  ]),
-  // A digit swells in the glow and is drawn over its wash, so its background is the blend.
-  ...['--cell', '--peer', '--same-digit', '--conflict', '--selected'].flatMap((bg) => [
-    ['--given-digit', bg, TEXT, 'a given', GLOW],
-    ['--user-digit', bg, TEXT, "a player's digit", GLOW],
   ]),
   // Notes sit only in empty cells, which are never tinted as the same digit or as a clash.
   ...['--cell', '--peer', '--selected'].map((bg) => ['--note', bg, TEXT, 'a note']),
@@ -82,6 +72,14 @@ const PAIRS = [
     bg,
     UI,
     "the selected cell's ring",
+  ]),
+  // The same ring against the completion glow at its peak, in its own cell's corners or a neighbour's.
+  ...['--selected', '--cell', '--peer', '--same-digit', '--conflict'].map((bg) => [
+    '--accent-text',
+    bg,
+    UI,
+    "the selected cell's ring",
+    GLOW,
   ]),
 ]
 
