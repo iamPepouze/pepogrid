@@ -2,8 +2,8 @@
 // should be Edit tool calls. On Windows, Python's default code page turns a `’` into byte 0x92 and its
 // text mode can rewrite line endings, and multi-site replace scripts abort halfway on one stale string.
 // Denied: Python with a file write in the command's text; `node -e` whose text calls a write function;
-// `node <file>` whose file text does; `sed -i` / `perl -i` on a path outside the scratchpad, unless it
-// is one call that edits only the gitignored `.scratch/` branch files.
+// `node <file>` whose file text does; `sed -i` / `perl -i` on a path outside the scratchpad, except
+// `sed -i '<script>' .scratch/<file>` on a gitignored branch file (BRANCH_FILE_EDIT).
 // The literal text `many-files` (`// many-files`, `# many-files`) in node text or a sed/perl command
 // allows it: the same mechanical change across many files. Python has no marker.
 // It sees text only: paths computed at run time and shell redirects get through, so `npm run lint`'s
@@ -47,26 +47,19 @@ function inPlaceEdit() {
   return !(editsOnlyBranchFiles() || text.includes('/scratchpad/') || text.includes(tmpdir().replaceAll('\\', '/').toLowerCase()))
 }
 
+// The one in-place edit allowed on a branch file: `sed -i '<script>' <path>/.scratch/<file>`. The script is
+// single-quoted, so the shell expands nothing in it, and nothing else may follow.
+const BRANCH_FILE_EDIT = /^\s*sed\s+-i\s+'[^']*'\s+((?:[^\s'"`$;&|<>]*[/\\])?\.scratch[/\\][^\s'"`$;&|<>]+)\s*$/
+
 /**
- * Whether the command is one sed or perl call whose every file operand sits in `.scratch/`, which holds
- * the gitignored branch files: nothing written there reaches a commit. A chained command, or any operand
- * elsewhere, doesn't count, since a `.scratch/` mention must not carry a repo edit through.
+ * Whether the command is the one shape of in-place edit allowed on `.scratch/`, which holds the gitignored
+ * branch files: nothing written there reaches a commit. One exact shape, rather than a parse of sed's
+ * options, so a `.scratch/` mention can't carry a repo edit through (an attached `-e`, a second file,
+ * a chained command, a `$(…)`, a `..` out of the folder).
  */
 function editsOnlyBranchFiles() {
-  if (/[;&|<>\n]/.test(command.replace(/'[^']*'|"(?:\\.|[^"])*"/g, ''))) return false
-  const tokens = [...command.trim().matchAll(/'([^']*)'|"((?:\\.|[^"])*)"|(\S+)/g)].map((m) => m[1] ?? m[2] ?? m[3])
-  const operands = []
-  let scriptGiven = false
-  for (let i = 1; i < tokens.length; i++) {
-    const token = tokens[i]
-    if (/^(-[a-zA-Z]*[ef]|--expression|--file)$/.test(token)) {
-      scriptGiven = true
-      i++
-    } else if (!token.startsWith('-')) operands.push(token)
-  }
-  // Without -e or -f, sed's first operand is its script.
-  const files = scriptGiven ? operands : operands.slice(1)
-  return files.length > 0 && files.every((file) => /(^|\/)\.scratch\//.test(file.replaceAll('\\', '/')))
+  const path = BRANCH_FILE_EDIT.exec(command)?.[1]
+  return path !== undefined && !/[$`]/.test(command) && !path.split(/[/\\]/).includes('..')
 }
 
 if ((runsPython && pythonWrites) || nodeWrite() || inPlaceEdit()) {

@@ -20,10 +20,10 @@ Land a PR: merge it, sync `main`, and clean up. Every gate below **stops** the s
 
 ## 2. Merge
 
-Read CI's `check` bucket with `gh pr checks <n> --json name,bucket,workflow --jq '.[] | select(.name == "check" and .workflow == "CI") | .bucket'`. A PR that touches the image also lists image.yml's `check`, skipped on a PR, so the workflow picks the one that gates. Empty output means CI hasn't reported yet:
+Read CI's `check` bucket with `gh pr checks <n> --json name,bucket,workflow --jq '.[] | select(.name == "check" and .workflow == "CI") | .bucket'`. A PR that touches the image also lists image.yml's `check`, skipped on a PR, so the workflow picks the one that gates:
 
 - **pass**: merge.
-- **pending**, or no checks reported yet (right after a push): run `scripts/ci-wait.sh <headRefOid>` in the background (see `docs/agents/ci.md`) and merge when it exits 0.
+- **pending**, or empty output: no checks reported yet (right after a push): run `scripts/ci-wait.sh <headRefOid>` in the background (see `docs/agents/ci.md`) and merge when it exits 0.
 - **fail**, **cancel** or **skipping**, or `ci-wait.sh` exits non-zero: stop and list the failing jobs.
 
 Merge with `gh pr merge <n> --squash --match-head-commit <headRefOid>`, so a push made since the gate refuses the merge instead of landing unseen code. The repo deletes the remote branch on merge.

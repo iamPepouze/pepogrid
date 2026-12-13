@@ -54,8 +54,24 @@ describe('the scripted-writes hook', () => {
     expect(run('sed -i \'s/^Reviewed up to: .*/Reviewed up to: abc/\' .scratch/feat-x.md')).toBe('allow')
   })
 
-  it('allows the Reviewed up to: update on a branch file', () => {
-    expect(run('sed -i "s/^Reviewed up to: .*/Reviewed up to: $(git rev-parse HEAD)/" .scratch/feat-x.md')).toBe('allow')
+  it('allows sed -i on a branch file by its absolute path', () => {
+    expect(run('sed -i \'s/a/b/\' C:/Users/me/pepogrid/.scratch/feat-x.md')).toBe('allow')
+  })
+
+  it('denies sed -i on a branch file whose script runs a command substitution', () => {
+    expect(run('sed -i "s/^Reviewed up to: .*/Reviewed up to: $(git rev-parse HEAD)/" .scratch/feat-x.md')).toBe('deny')
+  })
+
+  it('denies sed -i with its script attached to -e, beside a repo file', () => {
+    expect(run('sed -i -e\'s/a/b/\' src/App.vue .scratch/x.md')).toBe('deny')
+  })
+
+  it('denies sed -i with --expression=, beside a repo file', () => {
+    expect(run('sed -i --expression=s/a/b/ src/App.vue .scratch/x.md')).toBe('deny')
+  })
+
+  it('denies sed -i on a path that climbs out of .scratch/', () => {
+    expect(run('sed -i \'s/a/b/\' .scratch/../src/App.vue')).toBe('deny')
   })
 
   it('denies sed -i on a quoted repo file next to a quoted script', () => {
