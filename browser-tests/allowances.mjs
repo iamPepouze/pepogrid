@@ -47,6 +47,9 @@ export const ALLOWED = {
   },
 }
 
+/** The platforms the suite runs on: CI's Linux runner, and Windows or macOS locally. An allowance's `on` names one. */
+export const PLATFORMS = ['linux', 'win32', 'darwin']
+
 /** The key an allowance has for a check. */
 export const allowanceKey = (screen, size) => `${screen} at ${size.label}`
 
