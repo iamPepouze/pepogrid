@@ -2,7 +2,8 @@
 // should be Edit tool calls. On Windows, Python's default code page turns a `’` into byte 0x92 and its
 // text mode can rewrite line endings, and multi-site replace scripts abort halfway on one stale string.
 // Denied: Python with a file write in the command's text; `node -e` whose text calls a write function;
-// `node <file>` whose file text does; `sed -i` / `perl -i` on a path outside the scratchpad.
+// `node <file>` whose file text does; `sed -i` / `perl -i` on a path outside the scratchpad, except
+// `sed -i '<script>' .scratch/<file>` on a gitignored branch file (BRANCH_FILE_EDIT).
 // The literal text `many-files` (`// many-files`, `# many-files`) in node text or a sed/perl command
 // allows it: the same mechanical change across many files. Python has no marker.
 // It sees text only: paths computed at run time and shell redirects get through, so `npm run lint`'s
@@ -38,12 +39,28 @@ function nodeWrite() {
   }
 }
 
-/** Whether the command edits in place with sed or perl, on a path that isn't the scratchpad. */
+/** Whether the command edits in place with sed or perl, outside the scratchpad and the branch files. */
 function inPlaceEdit() {
   const inPlace = new RegExp(`${commandWord('sed|perl')}\\s+(?:[^\\s;&|]+\\s+)*?(-[a-zA-Z]*i\\S*|--in-place\\S*)(?=\\s|$)`, 'm')
   if (!inPlace.test(command) || command.includes(MARKER)) return false
   const text = command.replaceAll('\\', '/').toLowerCase()
-  return !(text.includes('/scratchpad/') || text.includes(tmpdir().replaceAll('\\', '/').toLowerCase()))
+  return !(editsOnlyBranchFiles() || text.includes('/scratchpad/') || text.includes(tmpdir().replaceAll('\\', '/').toLowerCase()))
+}
+
+// The one in-place edit allowed on a branch file: `sed -i '<script>' <path>/.scratch/<file>`. The script is
+// single-quoted, so the shell expands nothing in it, and nothing else may follow. The path takes plain
+// characters only, so no backslash, brace, glob or `~` lets the shell turn it into another file.
+const BRANCH_FILE_EDIT = /^\s*sed[ \t]+-i[ \t]+'[^']*'[ \t]+((?:[\w.:/-]*\/)?\.scratch\/[\w./-]+)\s*$/
+
+/**
+ * Whether the command is the one shape of in-place edit allowed on `.scratch/`, which holds the gitignored
+ * branch files: nothing written there reaches a commit. One exact shape, rather than a parse of sed's
+ * options, so a `.scratch/` mention can't carry a repo edit through (an attached `-e`, a second file,
+ * a chained command, a `$(…)`, a `..` out of the folder).
+ */
+function editsOnlyBranchFiles() {
+  const path = BRANCH_FILE_EDIT.exec(command)?.[1]
+  return path !== undefined && !/[$`]/.test(command) && !path.split('/').includes('..')
 }
 
 if ((runsPython && pythonWrites) || nodeWrite() || inPlaceEdit()) {
