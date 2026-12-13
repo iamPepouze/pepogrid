@@ -50,6 +50,14 @@ describe('the scripted-writes hook', () => {
     expect(run(`sed -i 's/a/b/' ${scratchFile}`)).toBe('allow')
   })
 
+  it('allows sed -i on a branch file in .scratch/', () => {
+    expect(run('sed -i \'s/^Reviewed up to: .*/Reviewed up to: abc/\' .scratch/feat-x.md')).toBe('allow')
+  })
+
+  it('denies sed -i on a repo file whose path only contains .scratch', () => {
+    expect(run('sed -i \'s/a/b/\' src/notes.scratch/App.vue')).toBe('deny')
+  })
+
   it('allows sed -i with the many-files marker', () => {
     expect(run('sed -i \'s/a/b/\' src/*.vue # many-files')).toBe('allow')
   })

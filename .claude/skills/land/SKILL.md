@@ -20,7 +20,7 @@ Land a PR: merge it, sync `main`, and clean up. Every gate below **stops** the s
 
 ## 2. Merge
 
-Read the `check` entry of `gh pr checks <n> --json name,bucket`:
+Read CI's `check` bucket with `gh pr checks <n> --json name,bucket,workflow --jq '.[] | select(.name == "check" and .workflow == "CI") | .bucket'`. A PR also lists image.yml's `check`, always skipped on a PR, so the workflow picks the one that gates:
 
 - **pass**: merge.
 - **pending**, or no checks reported yet (right after a push): run `scripts/ci-wait.sh <headRefOid>` in the background (see `docs/agents/ci.md`) and merge when it exits 0.
