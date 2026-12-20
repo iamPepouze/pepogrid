@@ -1,6 +1,6 @@
 ---
 name: land
-model: sonnet
+model: inherit
 description: "Merge a PR once its check is green, return to an up-to-date main, and delete merged branches with their branch files."
 disable-model-invocation: true
 ---
@@ -43,4 +43,4 @@ For every local branch except `main`, list its merged PRs' heads with `gh pr lis
 
 ## 5. Report
 
-List the PR merged (or "none"), the commits it landed after its last review (from gate 6, or "none"), the `main` commit now checked out, each branch and branch file deleted, and each branch kept with its reason. If this run merged a PR whose title isn't a retro's (`chore: apply the … retro`), end with one line offering `/retro` on the session.
+List the PR merged (or "none"), the commits it landed after its last review (from gate 6, or "none"), the `main` commit now checked out, each branch and branch file deleted, and each branch kept with its reason. If this run merged a PR whose title isn't a retro's (`chore: apply the … retro`), end with one line offering `/retro` on the session. Then end with one line suggesting `/clear` before the next ticket, after the `/retro` if the user wants one: a session left open is rewritten into the cache on every resume.
