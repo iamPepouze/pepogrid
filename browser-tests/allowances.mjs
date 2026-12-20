@@ -13,12 +13,6 @@ import { test } from '@playwright/test'
 export const ALLOWED = {
   U19: {
     'the game, solved at 320x2': '#167',
-    // CI's Ubuntu font draws wider digits than Segoe UI, so the number pad overflows there only.
-    ...Object.fromEntries(
-      ['the game', 'the difficulty menu', 'the settings menu', 'the header with Install', 'the New game dialog', 'the key technique dialog on Next step'].map(
-        (screen) => [`${screen} at 320x2`, { issue: '#175', on: 'linux' }],
-      ),
-    ),
   },
   U14: {
     'a key technique lesson, stepping at 320x1': '#171',
