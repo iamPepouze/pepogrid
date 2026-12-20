@@ -8,7 +8,7 @@ WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 COPY . .
-# The Server serves the app at the root, where GitHub Pages serves /pepogrid/ (vite.config.ts).
+# The Server serves the app at the root, which is also the default base (vite.config.ts).
 ENV PEPOGRID_BASE=/
 RUN npm run build
 

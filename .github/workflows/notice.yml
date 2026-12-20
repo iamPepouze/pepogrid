@@ -1,0 +1,29 @@
+name: Deploy the moved notice
+
+# Run by hand, never on push or PR: GitHub Pages serves a static notice that PepoGrid has moved (ADR 0010).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          # Only the notice: the old service worker's update check finds no sw.js, so installed copies keep what they have.
+          path: notice
+      - id: deployment
+        uses: actions/deploy-pages@v5
