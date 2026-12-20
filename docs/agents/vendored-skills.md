@@ -11,9 +11,10 @@ Skills listed in `skills-lock.json` are vendored; the rest are this repo's own. 
 - `triage`: `AGENT-BRIEF.md` gains a **Measured colours** principle: a brief that prescribes a colour token measures each pair in both themes, with `luminance` and `ratio` copied from `scripts/contrast.mjs`, and quotes it.
 - `implement`: name the checks: `npm run typecheck` regularly, and after the last code change `npm run typecheck`, `npm test` and `scripts/test-seeds.sh`.
 - `pr`: an **On device** bullet in Evidence, from the branch file's `device-check:` line. For a ticket, the Summary ends with the `Closes` lines, the spec's checked with **List sub-issues** while writing the body.
+
 ## Models
 
-`model` in a skill's frontmatter holds only for the turn that loads the skill.
+`model` in a skill's frontmatter holds only for the turn in which the user types the skill.
 
 - `opus`: `grill-me`, `grill-with-docs`, `wayfinder`, `to-spec`, `to-tickets`, `code-review`, `diagnosing-bugs`, `improve-codebase-architecture`, `triage`, `retro`, `implement-spec`, `handoff`, `teach`, `grilling`, `codebase-design`, `domain-modeling` and `writing-for-agents`.
 - `sonnet`: `implement`, `wait-what`, `to-questionnaire`, `setup-matt-pocock-skills`, `ask-matt`, `research`, `prototype` and `wizard`.
