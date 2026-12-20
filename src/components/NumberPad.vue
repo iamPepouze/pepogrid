@@ -98,7 +98,7 @@ onBeforeUnmount(cancelPress)
   background: var(--button-bg);
   color: var(--user-digit);
   font: inherit;
-  /* A wide-digit font at large text would draw a digit wider than its button, so cap the size at a share of the pad: a button is (pad - 8 gaps of 4px - 2px of border) / 9 wide, and a digit at most ~0.65em. */
+  /* A wide-digit font at large text would draw a digit wider than its button, so cap the size at a share of the pad. The nine buttons' insides share the pad less 50px (8 gaps of 4px, 2px of border on each button), and a wide digit (Verdana) is under 0.65em: 9 × 0.65 = 5.85. */
   --fit: calc((100cqw - 50px) / 5.85);
   font-size: min(1.5rem, var(--fit));
   font-weight: 500;
