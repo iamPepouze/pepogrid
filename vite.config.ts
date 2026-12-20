@@ -3,9 +3,9 @@ import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
 import { configDefaults } from 'vitest/config'
 
-// Two bases (docs/adr/0006-github-pages-project-site.md): the default /pepogrid/ is what GitHub Pages
-// serves its frozen move build at, and the container image (Dockerfile) sets PEPOGRID_BASE=/ to serve the app at the root.
-const base = loadEnv('production', '.', 'PEPOGRID_').PEPOGRID_BASE || '/pepogrid/'
+// The base is a build setting (docs/adr/0006-github-pages-project-site.md): the app is served at the root by default,
+// and a build can set PEPOGRID_BASE to serve it under a path.
+const base = loadEnv('production', '.', 'PEPOGRID_').PEPOGRID_BASE || '/'
 
 export default defineConfig({
   base,

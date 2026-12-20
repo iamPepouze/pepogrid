@@ -14,7 +14,7 @@ export const root = fileURLToPath(new globalThis.URL('../', import.meta.url))
  * config starts (or reuses). `PEPOGRID_TEST_PORT` moves both, so two worktrees can run at once.
  */
 export const PORT = Number(process.env.PEPOGRID_TEST_PORT ?? 5199)
-export const URL = `http://localhost:${PORT}/pepogrid/`
+export const URL = `http://localhost:${PORT}/`
 
 /**
  * The sizes the game is checked at (UX_STANDARDS.md U19): the narrowest phone and a typical one with touch,

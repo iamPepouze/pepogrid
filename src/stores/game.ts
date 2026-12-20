@@ -39,7 +39,7 @@ const isGrid = (value: unknown): value is number[] =>
 const isRating = (r: Rating | null): r is Rating =>
   !!r && typeof r.se === 'number' && typeof r.hodokuScore === 'number' && HODOKU_LEVELS.includes(r.hodokuLevel) && typeof r.hardest === 'string'
 
-/** True when a game's persisted state, from the store or from a transfer code, is complete and consistent. */
+/** True when a game's persisted state is complete and consistent. */
 function isValidState(s: Record<string, unknown>) {
   const selected = s.selected
   return (
@@ -328,71 +328,18 @@ export const useGameStore = defineStore(
       if (!completed.value) elapsed.value++
     }
 
-    /** Every persisted ref by name: what a transfer code carries, and what `adopt` takes back. */
+    /** Every persisted ref by name. */
     const persisted = {
       difficulty, puzzle, solution, values, notes, mistakes, elapsed, startedAt, completed, history, selected,
       notesMode, keyTechniqueRevealed, nextStepsShown, rating, bankUsed, familyPlayed,
     }
 
-    /**
-     * The game as a plain copy of what is persisted, or null when no game is in progress: none dealt yet, solved,
-     * or dealt with no digit or note placed yet.
-     */
-    function inProgress(): Record<string, unknown> | null {
-      if (!isValid() || completed.value || !hasProgress.value) return null
-      return Object.fromEntries(Object.entries(persisted).map(([key, ref]) => [key, JSON.parse(JSON.stringify(ref.value))]))
-    }
-
     /** Every persisted ref's value by name, as `isValidState` checks it. */
     const currentState = () => Object.fromEntries(Object.entries(persisted).map(([key, ref]) => [key, ref.value]))
-
-    function assign(state: Record<string, unknown>) {
-      for (const [key, ref] of Object.entries(persisted)) if (key in state) (ref as { value: unknown }).value = state[key]
-    }
-
-    /** True when `adopt` would take over `incoming`: with the current game's fields filling any it lacks, it is a game the app can resume. */
-    function canAdopt(incoming: Record<string, unknown>) {
-      return isValidState({ ...currentState(), ...incoming })
-    }
-
-    /**
-     * Takes over a game from `inProgress`, recording the current one as abandoned when it has a placed digit. When
-     * `canAdopt` says no, nothing changes, nothing is recorded, and it returns false.
-     */
-    function adopt(incoming: Record<string, unknown>) {
-      if (!canAdopt(incoming)) return false
-      abandon()
-      assign(incoming)
-      newlyComplete.value = null
-      return true
-    }
 
     /** Records the game as abandoned when replacing it would (`wouldAbandon`). */
     function abandon() {
       if (wouldAbandon.value) recordResult('abandoned')
-    }
-
-    /**
-     * Leaves the game as a fresh install has it, with nothing to resume, after recording it as abandoned when
-     * that applies. The dealing-order history is kept. For the old address, which deals no more games.
-     */
-    function retire() {
-      abandon()
-      puzzle.value = []
-      solution.value = []
-      values.value = []
-      notes.value = []
-      mistakes.value = 0
-      elapsed.value = 0
-      startedAt.value = ''
-      completed.value = false
-      history.value = []
-      selected.value = null
-      notesMode.value = false
-      keyTechniqueRevealed.value = false
-      nextStepsShown.value = 0
-      rating.value = null
-      newlyComplete.value = null
     }
 
     /** True when hydrated state is complete and consistent. */
@@ -442,11 +389,7 @@ export const useGameStore = defineStore(
       tick,
       isValid,
       wouldAbandon,
-      inProgress,
-      canAdopt,
-      adopt,
       abandon,
-      retire,
     }
   },
   { persist: { omit: ['loading', 'newlyComplete'] } },

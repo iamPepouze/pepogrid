@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>PepoGrid has moved</title>
+  <style>
+    :root {
+      --page: #f5f7fa;
+      --text: #1a1a1a;
+      --link: #135cb2;
+      --rule: #d0d5dd;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #121212;
+        --text: #e6e6e6;
+        --link: #76bef8;
+        --rule: #3a3a3a;
+      }
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: var(--page);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+
+    main {
+      max-width: 32rem;
+      margin: 0 auto;
+    }
+
+    section + section {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--rule);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+      line-height: 1.25;
+    }
+
+    p {
+      margin: 0 0 8px;
+    }
+
+    a {
+      display: inline-block;
+      min-height: 24px;
+      max-width: 100%;
+      /* At 200% text the address is wider than a 320px screen: it breaks rather than scrolls sideways. */
+      overflow-wrap: anywhere;
+      color: var(--link);
+      font-weight: 600;
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section lang="en">
+      <h1>PepoGrid has moved</h1>
+      <p>Play at <a href="https://pepogrid.adrienmg.eu">pepogrid.adrienmg.eu</a></p>
+      <p>If PepoGrid is on your home screen, add the new address there.</p>
+    </section>
+    <section lang="fr">
+      <h1>PepoGrid a déménagé</h1>
+      <p>Joue sur <a href="https://pepogrid.adrienmg.eu">pepogrid.adrienmg.eu</a></p>
+      <p>Si PepoGrid est sur ton écran d'accueil, ajoutes-y la nouvelle adresse.</p>
+    </section>
+    <section lang="de">
+      <h1>PepoGrid ist umgezogen</h1>
+      <p>Spiel jetzt auf <a href="https://pepogrid.adrienmg.eu">pepogrid.adrienmg.eu</a></p>
+      <p>Wenn PepoGrid auf deinem Home-Bildschirm ist, füge dort die neue Adresse hinzu.</p>
+    </section>
+  </main>
+</body>
+</html>

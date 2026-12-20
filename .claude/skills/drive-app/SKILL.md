@@ -12,7 +12,7 @@ description: "Drive PepoGrid in a real browser. Use to see a UI change working, 
    npm run dev -- --port 5199 --strictPort
    ```
 
-   Poll until it answers: `timeout 30 bash -c 'until curl -sf http://localhost:5199/pepogrid/ >/dev/null; do sleep 1; done'`.
+   Poll until it answers: `timeout 30 bash -c 'until curl -sf http://localhost:5199/ >/dev/null; do sleep 1; done'`.
 
 2. **Drive** it from a script in the scratchpad that imports the helpers by the repo root's absolute path as a `file:///` URL: `openGame`, `SIZES` and the rest from `browser-tests/helpers.mjs` (the browser tests use them too), and `only`, `preview`, `deploy` and `resume` from this folder's `drive.mjs`. On Windows, Node rejects a bare `C:/` import path. `openGame()` documents what it returns. Play through the UI (click a cell, then a pad button), using `save()` to know what to place:
 

@@ -12,10 +12,6 @@ export interface DialogContent {
   message: string
   confirmLabel: string
   cancelLabel?: string
-  /** For a dialog whose message changes while it stays open: a screen reader announces each new one. */
-  live?: boolean
-  /** While true, the confirm button is disabled: the dialog is working on the last press. Cancel stays, as a way out. */
-  busy?: boolean
   /** The confirm button wipes something that can't be undone: it looks the part, in `--danger`, not the accent of a safe confirmation. */
   destructive?: boolean
 }
@@ -36,13 +32,6 @@ onMounted(() => {
   ;(cancelButton.value ?? confirmButton.value)?.focus()
 })
 
-defineExpose({
-  /** Focuses the dialog's main button, for a caller that changes the buttons under the player's focus. */
-  focusPrimary: () => (cancelButton.value ?? confirmButton.value)?.focus(),
-  /** Focuses the confirm button, for a step whose obvious next move is to press it again. */
-  focusConfirm: () => confirmButton.value?.focus(),
-})
-
 /** A click on the dialog element itself, not its content, landed on the backdrop. */
 function onClick(e: MouseEvent) {
   if (e.target === dialog.value) emit('close', false)
@@ -60,14 +49,12 @@ function onCancel(e: Event) {
   <dialog ref="dialog" class="dialog" :aria-label="plain(title)" data-own-keys @click="onClick" @cancel="onCancel">
     <div class="content">
       <h2 id="dialog-title">{{ title }}</h2>
-      <p :role="live ? 'status' : undefined">{{ message }}</p>
-      <!-- Extra content for a dialog that has more to say than a message, such as what a transfer code holds. -->
-      <slot />
+      <p>{{ message }}</p>
       <div class="actions">
         <button v-if="cancelLabel" type="button" ref="cancelButton" class="button" :aria-label="plain(cancelLabel)" @click="emit('close', false)">
           {{ cancelLabel }}
         </button>
-        <button type="button" ref="confirmButton" class="button primary" :class="{ destructive }" :aria-label="plain(confirmLabel)" :disabled="busy" @click="emit('close', true)">
+        <button type="button" ref="confirmButton" class="button primary" :class="{ destructive }" :aria-label="plain(confirmLabel)" @click="emit('close', true)">
           {{ confirmLabel }}
         </button>
       </div>
@@ -132,11 +119,6 @@ p {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-}
-
-.button:disabled {
-  opacity: 0.6;
-  cursor: default;
 }
 
 .button.primary {
