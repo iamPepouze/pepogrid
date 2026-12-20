@@ -64,7 +64,9 @@ onBeforeUnmount(cancelPress)
 <style scoped>
 .pad {
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  /* The digits size themselves against the pad's width (cqw). */
+  container-type: inline-size;
   /* 4px between digits, not 6px: at 200% text the digits are as wide as the board allows, and the extra 16px keeps the pad inside it. */
   gap: 6px 4px;
 }
@@ -96,7 +98,9 @@ onBeforeUnmount(cancelPress)
   background: var(--button-bg);
   color: var(--user-digit);
   font: inherit;
-  font-size: 1.5rem;
+  /* A wide-digit font at large text would draw a digit wider than its button, so cap the size at a share of the pad: a button is (pad - 8 gaps of 4px - 2px of border) / 9 wide, and a digit at most ~0.65em. */
+  --fit: calc((100cqw - 50px) / 5.85);
+  font-size: min(1.5rem, var(--fit));
   font-weight: 500;
   cursor: pointer;
   -webkit-touch-callout: none;
@@ -123,7 +127,7 @@ onBeforeUnmount(cancelPress)
 
 .pad.notes .digit {
   color: var(--note);
-  font-size: 1.05rem;
+  font-size: min(1.05rem, var(--fit));
 }
 
 @media (hover: hover) {
@@ -176,6 +180,8 @@ onBeforeUnmount(cancelPress)
   }
 
   .digit {
+    /* Three columns leave each digit room: no cap. */
+    --fit: 100px;
     height: clamp(40px, 9dvh, 64px);
   }
 }
