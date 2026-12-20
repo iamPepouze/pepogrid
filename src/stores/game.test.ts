@@ -649,25 +649,3 @@ describe('results store', () => {
     expect(results.results[999].mistakes).toBe(1004)
   })
 })
-
-describe('abandoning a game', () => {
-  beforeEach(() => {
-    storage.clear()
-    reload()
-  })
-
-  it('abandons only a game with a placed digit', async () => {
-    const game = useGameStore()
-    const results = useResultsStore()
-    await game.newGame('easy')
-    game.select(firstNonGiven(game))
-    game.toggleNote(1)
-    game.abandon()
-    expect(results.results).toHaveLength(0)
-
-    fill(game, [firstNonGiven(game)])
-    game.abandon()
-
-    expect(results.results.map((r) => r.outcome)).toEqual(['abandoned'])
-  })
-})

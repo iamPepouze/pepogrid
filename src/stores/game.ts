@@ -39,24 +39,7 @@ const isGrid = (value: unknown): value is number[] =>
 const isRating = (r: Rating | null): r is Rating =>
   !!r && typeof r.se === 'number' && typeof r.hodokuScore === 'number' && HODOKU_LEVELS.includes(r.hodokuLevel) && typeof r.hardest === 'string'
 
-/** True when a game's persisted state is complete and consistent. */
-function isValidState(s: Record<string, unknown>) {
-  const selected = s.selected
-  return (
-    DIFFICULTIES.includes(s.difficulty as Difficulty) &&
-    [s.puzzle, s.solution, s.values, s.notes].every(isGrid) &&
-    Number.isInteger(s.mistakes) &&
-    Number.isInteger(s.elapsed) &&
-    typeof s.completed === 'boolean' &&
-    typeof s.keyTechniqueRevealed === 'boolean' &&
-    Number.isInteger(s.nextStepsShown) &&
-    Array.isArray(s.history) &&
-    isRating(s.rating as Rating | null) &&
-    (selected === null || (Number.isInteger(selected) && (selected as number) >= 0 && (selected as number) < 81))
-  )
-}
-
-const emptyBankUsage = ():Record<Difficulty, number[]> => ({ easy: [], medium: [], hard: [], expert: [], master: [] })
+const emptyBankUsage = (): Record<Difficulty, number[]> => ({ easy: [], medium: [], hard: [], expert: [], master: [] })
 const emptyFamilyPlays = (): Record<Difficulty, Record<string, number>> => ({ easy: {}, medium: {}, hard: {}, expert: {}, master: {} })
 
 /**
@@ -148,9 +131,6 @@ export const useGameStore = defineStore(
     /** True once the player has placed a digit or written a note: what a new game would throw away. */
     const hasProgress = computed(() => hasPlacedDigit.value || notes.value.some((n) => n !== 0))
 
-    /** True when replacing the game now would record it as abandoned: it is unsolved and has a placed digit. */
-    const wouldAbandon = computed(() => isValid() && !completed.value && hasPlacedDigit.value)
-
     function recordResult(outcome: Outcome) {
       const empties = puzzle.value.filter((v) => v === 0).length
       const correct = values.value.filter((v, i) => puzzle.value[i] === 0 && v === solution.value[i]).length
@@ -180,7 +160,7 @@ export const useGameStore = defineStore(
       loading.value = true
       try {
         const pick = await pickFromBank(level, bankUsed.value[level] ?? [], familyPlayed.value[level] ?? {})
-        if (recordAbandoned) abandon()
+        if (recordAbandoned && isValid() && !completed.value && hasPlacedDigit.value) recordResult('abandoned')
         bankUsed.value[level] = pick.restarted ? [pick.index] : [...(bankUsed.value[level] ?? []), pick.index]
         // Strictly increasing, so two games in the same millisecond still order correctly.
         const plays = familyPlayed.value[level] ?? {}
@@ -328,23 +308,20 @@ export const useGameStore = defineStore(
       if (!completed.value) elapsed.value++
     }
 
-    /** Every persisted ref by name. */
-    const persisted = {
-      difficulty, puzzle, solution, values, notes, mistakes, elapsed, startedAt, completed, history, selected,
-      notesMode, keyTechniqueRevealed, nextStepsShown, rating, bankUsed, familyPlayed,
-    }
-
-    /** Every persisted ref's value by name, as `isValidState` checks it. */
-    const currentState = () => Object.fromEntries(Object.entries(persisted).map(([key, ref]) => [key, ref.value]))
-
-    /** Records the game as abandoned when replacing it would (`wouldAbandon`). */
-    function abandon() {
-      if (wouldAbandon.value) recordResult('abandoned')
-    }
-
     /** True when hydrated state is complete and consistent. */
     function isValid() {
-      return isValidState(currentState())
+      return (
+        DIFFICULTIES.includes(difficulty.value) &&
+        [puzzle.value, solution.value, values.value, notes.value].every(isGrid) &&
+        Number.isInteger(mistakes.value) &&
+        Number.isInteger(elapsed.value) &&
+        typeof completed.value === 'boolean' &&
+        typeof keyTechniqueRevealed.value === 'boolean' &&
+        Number.isInteger(nextStepsShown.value) &&
+        Array.isArray(history.value) &&
+        isRating(rating.value) &&
+        (selected.value === null || (Number.isInteger(selected.value) && selected.value >= 0 && selected.value < 81))
+      )
     }
 
     return {
@@ -388,8 +365,6 @@ export const useGameStore = defineStore(
       showNextStep,
       tick,
       isValid,
-      wouldAbandon,
-      abandon,
     }
   },
   { persist: { omit: ['loading', 'newlyComplete'] } },
