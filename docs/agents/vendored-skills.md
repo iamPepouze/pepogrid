@@ -9,7 +9,7 @@ Skills listed in `skills-lock.json` are vendored; the rest are this repo's own. 
 - `to-spec`: place named tests by `CODING_STANDARDS.md`'s test-layout rules. Add a **UX decisions** section to the template, for a change players see.
 - `to-tickets`: place named tests by `CODING_STANDARDS.md`'s test-layout rules. An acceptance criterion goes to the ticket whose code exercises it, and a shape a later ticket reads is named in the earlier ticket's "What to build". A spec's UX decision goes the same way, under a **UX decisions** heading in both templates. A repo rule cited by number anywhere in a ticket is spelled out beside the number, each applicable case named.
 - `triage`: `AGENT-BRIEF.md` gains a **Measured colours** principle: a brief that prescribes a colour token measures each pair in both themes, with `luminance` and `ratio` copied from `scripts/contrast.mjs`, and quotes it. Its **Complete acceptance criteria** principle has a repo rule cited by number anywhere in the brief spelled out beside the number, each applicable case named.
-- `implement`: name the checks: `npm run typecheck` regularly, and after the last code change `npm run typecheck`, `npm test` and `scripts/test-seeds.sh`.
+- `implement`: name the checks: `npm run typecheck` regularly, and `npm test` after the last code change, leaving the rest to the pre-push hook. A Markdown-only branch needs none of them.
 - `pr`: an **On device** bullet in Evidence, from the branch file's `device-check:` line. For a ticket, the Summary ends with the `Closes` lines, the spec's checked with **List sub-issues** while writing the body.
 
 ## Models
