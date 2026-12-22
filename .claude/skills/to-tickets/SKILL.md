@@ -35,7 +35,8 @@ Break the work into **tracer bullet** tickets.
 - Any prefactoring should be done first
 - A test named in a ticket sits in the file the repo's `CODING_STANDARDS.md` test-layout rules name, when it has one
 - An acceptance criterion sits in the ticket whose code exercises it. When a later ticket reads what an earlier one writes (a stored field, a type's shape), the earlier ticket names that shape in "What to build", an exception to its user's-perspective wording and to the prototype-only rule for shapes below, and the reading's criteria go to the later ticket
-- A decision from the spec's **UX decisions** section sits in the ticket whose code exercises it, with its U-rule citations
+- A decision from the spec's **UX decisions** section sits in the ticket whose code exercises it, with its U-rule citations, each spelled out as the next rule says
+- A repo rule cited by number anywhere in a ticket ("What to build", a criterion, a UX decision) keeps the number, and the ticket states beside it, in a few words, what the rule requires for this ticket, naming each case that applies when the rule lists several
 
 </vertical-slice-rules>
 
@@ -80,7 +81,7 @@ Do NOT close or modify any parent issue.
 
 **Status:** ready-for-agent
 
-- [ ] Acceptance criterion 1
+- [ ] Acceptance criterion 1 (any rule it cites by number spelled out)
 - [ ] Acceptance criterion 2
 
 **UX decisions:** the spec's UX decisions this ticket's code exercises, if any; omit otherwise.
@@ -99,7 +100,7 @@ The end-to-end behaviour this ticket makes work, from the user's perspective, no
 
 ## Acceptance criteria
 
-- [ ] Criterion 1
+- [ ] Criterion 1 (any rule it cites by number spelled out)
 - [ ] Criterion 2
 
 ## UX decisions
