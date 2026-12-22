@@ -126,6 +126,10 @@ describe('the scripted-writes hook', () => {
     expect(run('cat > "$TEMP/e.js" <<\'EOF\'\nfs.writeFileSync(\'a.txt\', \'x\')\nEOF\nnode "$(cygpath -w "$TEMP/e.js")"')).toBe('deny')
   })
 
+  it('denies a heredoc node script written to a path held in a variable', () => {
+    expect(run('F="$TEMP/e.mjs"\ncat > "$F" <<\'EOF\'\nfs.writeFileSync(\'a.txt\', \'x\')\nEOF\nnode "$F"')).toBe('deny')
+  })
+
   it('denies node reading a script that writes from a heredoc', () => {
     expect(run('node - <<EOF\nfs.writeFileSync(\'a.txt\', \'x\')\nEOF')).toBe('deny')
   })
@@ -182,6 +186,7 @@ describe('the hook on a commit after a piped check', () => {
   it('allows it once pipefail is set', () => {
     expect(run('set -o pipefail; npm test | tail && git commit -m x')).toBe('allow')
     expect(run('set -euo pipefail\nnpm test | tail && git commit -m x')).toBe('allow')
+    expect(run('set -e -o pipefail; npm test | tail && git commit -m x')).toBe('allow')
   })
 
   it('denies it when pipefail comes after the check', () => {
@@ -202,6 +207,20 @@ describe('the hook on a commit after a piped check', () => {
     expect(run('{ npm test && npm run lint; } | tail && git commit -m x')).toBe('deny')
     expect(run('npm test -- -t "a;b" | tail && git commit -m x')).toBe('deny')
     expect(run('npm test | tail && git -c user.name="A B" commit -m x')).toBe('deny')
+  })
+
+  it('denies it after a brace group with a redirect or a closing brace on its own line', () => {
+    expect(run('{ npm test; } 2>&1 | tail && git commit -m x')).toBe('deny')
+    expect(run('{ npm test\n} | tail && git commit -m x')).toBe('deny')
+  })
+
+  it('denies it when the piped check runs inside a quoted substitution', () => {
+    expect(run('out="$(npm test 2>&1 | tail -5)" && git commit -m x')).toBe('deny')
+  })
+
+  it('allows a commit after reading the seed script through a pipe', () => {
+    expect(run('git diff scripts/test-seeds.sh | head; git commit -m x')).toBe('allow')
+    expect(run('bash scripts/test-seeds.sh | tail && git commit -m x')).toBe('deny')
   })
 
   it('denies it for npm\'s short and flagged forms', () => {

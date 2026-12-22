@@ -28,14 +28,16 @@ const pythonWrites = /open\([^)]*['"][wax]b?\+?['"]|\bwrite_(text|bytes)\(|(?<!s
 
 // A heredoc: its opening line up to `<<`, its tag, the rest of that line, and its body.
 const HEREDOC = /^(.*)<<-?[ \t]*(['"]?)(\w+)\2(.*)\r?\n([\s\S]*?)^[ \t]*\3\b/gm
-const withoutQuotes = (text) => text.replace(/'[^']*'|"(?:\\.|[^"\\])*"/g, '""')
+/** The text with quoted strings emptied, except a double-quoted one with a `$(…)`, which the shell runs. */
+const withoutQuotes = (text) => text.replace(/'[^']*'|"(?:\\.|[^"\\])*"/g, (quoted) => (quoted[0] === '"' && quoted.includes('$(') ? quoted.slice(1, -1) : '""'))
+const WRITES_SCRIPT = /(>|\btee\b)[^;&|]*(\.[cm]?js\b|\s"?\$\{?\w+\}?"?\s*$)/
 
-/** The bodies of the command's heredocs that are scripts: fed to `node`, or written to a `.js` file. */
+/** The bodies of the command's heredocs that are scripts: fed to `node`, or written to a `.js` file or a `$VARIABLE` path. */
 function heredocScripts() {
   return [...command.matchAll(HEREDOC)]
     .filter(([, before, , , after]) => {
       const opening = `${before} ${after}`
-      return new RegExp(commandWord('node')).test(withoutQuotes(opening)) || /(>|\btee\b)[^;&|]*\.[cm]?js\b/.test(opening)
+      return new RegExp(commandWord('node')).test(withoutQuotes(opening)) || WRITES_SCRIPT.test(opening)
     })
     .map((match) => match[5])
 }
@@ -81,10 +83,10 @@ function editsOnlyBranchFiles() {
 }
 
 // A check piped into another command, up to its pipe: alone, or last in a `{ …; }` group. `2>&1` and `&>` are
-// redirects, not the end of the command.
-const PIPED_CHECK = /(npm\s+(-\S+\s+)*(t|test|run\s+\S+)|vitest(\.mjs)?\s+run|test-seeds\.sh)(?![\w-])(?:[^;&|\n]|[<>]&|&>)*(;\s*\}[^;&|\n]*)?\|(?!\|)/
+// redirects, not the end of the command. The seed script counts where a command starts, not as an argument.
+const PIPED_CHECK = /(npm\s+(-\S+\s+)*(t|test|run\s+\S+)|vitest(\.mjs)?\s+run|(?:^|[;&|({\n])\s*(bash\s+)?[^\s;&|]*test-seeds\.sh)(?![\w-])(?:[^;&|\n]|[<>]&|&>)*([;\n]\s*\}(?:[^;&|\n]|[<>]&|&>)*)?\|(?!\|)/
 const GIT_COMMIT = /\bgit\s+(?:-\S+\s+(?:[^\s-]\S*\s+)?)*commit\b/
-const SET_PIPEFAIL = /\bset\s+-\w*o\s+pipefail\b/
+const SET_PIPEFAIL = /\bset\s+(-\w+\s+)*-\w*o\s+pipefail\b/
 
 /**
  * Whether a commit follows a piped check whose failure the pipe hides, with no `pipefail` set before it.
