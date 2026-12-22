@@ -122,6 +122,30 @@ describe('the scripted-writes hook', () => {
     expect(run(`node ${script('import { readFileSync } from \'node:fs\'\nconsole.log(readFileSync(\'a.txt\', \'utf8\'))')}`)).toBe('allow')
   })
 
+  it('denies a node script written by a heredoc in the same command, whatever its path', () => {
+    expect(run('cat > "$TEMP/e.js" <<\'EOF\'\nfs.writeFileSync(\'a.txt\', \'x\')\nEOF\nnode "$(cygpath -w "$TEMP/e.js")"')).toBe('deny')
+  })
+
+  it('denies node reading a script that writes from a heredoc', () => {
+    expect(run('node - <<EOF\nfs.writeFileSync(\'a.txt\', \'x\')\nEOF')).toBe('deny')
+  })
+
+  it('denies a node script that writes when the heredoc beside it doesn\'t', () => {
+    expect(run(`node ${script('writeFileSync(\'a.txt\', \'x\')')} <<EOF\nhello\nEOF`)).toBe('deny')
+  })
+
+  it('allows a heredoc node script that carries the many-files marker', () => {
+    expect(run('cat > e.js <<\'EOF\'\n// many-files\nfs.writeFileSync(\'a.txt\', \'x\')\nEOF\nnode "$PWD/e.js"')).toBe('allow')
+  })
+
+  it('allows a heredoc node script that only reads', () => {
+    expect(run('node - <<EOF\nconsole.log(fs.readFileSync(\'a.txt\', \'utf8\'))\nEOF')).toBe('allow')
+  })
+
+  it('allows a search for a write function beside a node command', () => {
+    expect(run('grep -rn writeFileSync scripts; node --version')).toBe('allow')
+  })
+
   it('allows sed without -i', () => {
     expect(run('sed -n \'s/a/b/p\' src/App.vue')).toBe('allow')
   })
@@ -132,5 +156,46 @@ describe('the scripted-writes hook', () => {
 
   it('allows a plain npm test', () => {
     expect(run('npm test')).toBe('allow')
+  })
+})
+
+describe('the hook on a commit after a piped check', () => {
+  it('denies a commit after npm test piped into tail', () => {
+    expect(run('npm test 2>&1 | tail -6 && git commit -qam "x"')).toBe('deny')
+  })
+
+  it('denies a commit after a piped npm run script or the seed rerun', () => {
+    expect(run('npm run typecheck | tail -3 && git commit -m x')).toBe('deny')
+    expect(run('scripts/test-seeds.sh 2>&1 | tail -3 && git commit -m x')).toBe('deny')
+  })
+
+  it('denies a commit on a later line, and one with git options', () => {
+    expect(run('npm test | tail\ngit -C . commit -m x')).toBe('deny')
+  })
+
+  it('allows it once pipefail is set', () => {
+    expect(run('set -o pipefail; npm test | tail && git commit -m x')).toBe('allow')
+    expect(run('set -euo pipefail\nnpm test | tail && git commit -m x')).toBe('allow')
+  })
+
+  it('denies it when pipefail comes after the check', () => {
+    expect(run('npm test | tail && git commit -m "set -o pipefail"')).toBe('deny')
+  })
+
+  it('allows a commit after an unpiped check', () => {
+    expect(run('npm test && git commit -m x')).toBe('allow')
+    expect(run('npm test > log.txt 2>&1 || exit 1; git commit -m x')).toBe('allow')
+  })
+
+  it('allows a piped check without a commit', () => {
+    expect(run('npm test 2>&1 | tail -6')).toBe('allow')
+  })
+
+  it('allows a commit whose message mentions a piped check', () => {
+    expect(run('git commit -m "docs: say why npm test | tail hides failures"')).toBe('allow')
+  })
+
+  it('allows a commit after another command is piped', () => {
+    expect(run('npm test && git diff | cat && git commit -m x')).toBe('allow')
   })
 })
