@@ -8,6 +8,7 @@ set -euo pipefail
 SEEDS=20
 
 base=${1:-origin/main}
+cd "$(dirname "$0")/.."
 
 for seed in $(seq "$SEEDS"); do
   if ! out=$(TEST_SEED=$seed node scripts/vitest.mjs run --changed "$base" --passWithNoTests 2>&1); then

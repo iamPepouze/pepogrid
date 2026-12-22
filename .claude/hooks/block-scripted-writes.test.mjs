@@ -144,6 +144,12 @@ describe('the scripted-writes hook', () => {
 
   it('allows a search for a write function beside a node command', () => {
     expect(run('grep -rn writeFileSync scripts; node --version')).toBe('allow')
+    expect(run('grep -rn writeFileSync scripts; node - <<\'EOF\'\nconsole.log(1)\nEOF')).toBe('allow')
+  })
+
+  it('allows heredoc prose that mentions node and a write function', () => {
+    expect(run('git commit -m "$(cat <<\'EOF\'\nstop using writeFileSync in node scripts\nEOF\n)"')).toBe('allow')
+    expect(run('gh issue create --title "a node crash" --body-file - <<\'EOF\'\nnode with writeFileSync\nEOF')).toBe('allow')
   })
 
   it('allows sed without -i', () => {
@@ -191,8 +197,31 @@ describe('the hook on a commit after a piped check', () => {
     expect(run('npm test 2>&1 | tail -6')).toBe('allow')
   })
 
-  it('allows a commit whose message mentions a piped check', () => {
+  it('denies it across a line continuation, a brace group and quoted arguments', () => {
+    expect(run('npm test 2>&1 \\\n  | tail -6 && git commit -m x')).toBe('deny')
+    expect(run('{ npm test && npm run lint; } | tail && git commit -m x')).toBe('deny')
+    expect(run('npm test -- -t "a;b" | tail && git commit -m x')).toBe('deny')
+    expect(run('npm test | tail && git -c user.name="A B" commit -m x')).toBe('deny')
+  })
+
+  it('denies it for npm\'s short and flagged forms', () => {
+    expect(run('npm t | tail && git commit -m x')).toBe('deny')
+    expect(run('npm --silent test | tail && git commit -m x')).toBe('deny')
+  })
+
+  it('denies it when pipefail is only mentioned before the check', () => {
+    expect(run('echo pipefail; npm test | tail && git commit -m x')).toBe('deny')
+  })
+
+  it('denies it when the commit message is a heredoc', () => {
+    expect(run('npm test | tail && git commit -F - <<\'EOF\'\nfix: x\nEOF')).toBe('deny')
+  })
+
+  it('allows text that only mentions the sequence', () => {
     expect(run('git commit -m "docs: say why npm test | tail hides failures"')).toBe('allow')
+    expect(run('git commit -F - <<\'EOF\'\nrefuse npm test | tail && git commit\nEOF')).toBe('allow')
+    expect(run('gh pr create --body "npm test | tail && git commit is refused"')).toBe('allow')
+    expect(run('grep -n \'npm test | tail && git commit\' README.md')).toBe('allow')
   })
 
   it('allows a commit after another command is piped', () => {

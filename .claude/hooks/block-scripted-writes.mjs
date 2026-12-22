@@ -2,7 +2,7 @@
 // should be Edit tool calls. On Windows, Python's default code page turns a `’` into byte 0x92 and its
 // text mode can rewrite line endings, and multi-site replace scripts abort halfway on one stale string.
 // Denied: Python with a file write in the command's text; `node -e` whose text calls a write function;
-// `node <file>` whose file text does, or beside a heredoc that does; `sed -i` / `perl -i` on a path outside
+// `node <file>` whose file text does, or beside a heredoc script that does; `sed -i` / `perl -i` on a path outside
 // the scratchpad, except `sed -i '<script>' .scratch/<file>` on a gitignored branch file (BRANCH_FILE_EDIT).
 // It also refuses a `git commit` after a piped check (`npm test | tail && git commit`) unless `pipefail` is
 // set first: the pipe returns the last command's exit code, so a failing check still commits.
@@ -26,13 +26,27 @@ const runsPython = new RegExp(commandWord('python3?|py'), 'm').test(command)
 // Opening a file to write, or writing through a file object; printing to stdout or stderr isn't a write.
 const pythonWrites = /open\([^)]*['"][wax]b?\+?['"]|\bwrite_(text|bytes)\(|(?<!std(out|err))\.write\(/.test(command)
 
+// A heredoc: its opening line up to `<<`, its tag, the rest of that line, and its body.
+const HEREDOC = /^(.*)<<-?[ \t]*(['"]?)(\w+)\2(.*)\r?\n([\s\S]*?)^[ \t]*\3\b/gm
+const withoutQuotes = (text) => text.replace(/'[^']*'|"(?:\\.|[^"\\])*"/g, '""')
+
+/** The bodies of the command's heredocs that are scripts: fed to `node`, or written to a `.js` file. */
+function heredocScripts() {
+  return [...command.matchAll(HEREDOC)]
+    .filter(([, before, , , after]) => {
+      const opening = `${before} ${after}`
+      return new RegExp(commandWord('node')).test(withoutQuotes(opening)) || /(>|\btee\b)[^;&|]*\.[cm]?js\b/.test(opening)
+    })
+    .map((match) => match[5])
+}
+
 const nodeWrites = (text) => /\b(writeFileSync|appendFileSync|writeFile|rmSync|renameSync)\b/.test(text) && !text.includes(MARKER)
 
 /** Whether `node -e` text, a script in a heredoc beside `node`, or the script file `node` runs writes a file. */
 function nodeWrite() {
   if (!new RegExp(commandWord('node')).test(command)) return false
   if (/\s(-e|--eval)(?=[\s=]|$)/.test(command)) return nodeWrites(command)
-  if (command.includes('<<') && nodeWrites(command)) return true
+  if (!command.includes(MARKER) && heredocScripts().some(nodeWrites)) return true
   const file = /(^|[\s;&|(])node(\.exe)?\s+(?:-\S+\s+)*["']?([^\s"';&|]+\.[cm]?js)["']?/m.exec(command)?.[3]
   if (!file) return false
   try {
@@ -66,15 +80,21 @@ function editsOnlyBranchFiles() {
   return path !== undefined && !/[$`]/.test(command) && !path.split('/').includes('..')
 }
 
-// A check piped into another command, up to its pipe. `2>&1` and `&>` are redirects, not the end of the command.
-const PIPED_CHECK = /(npm (test|run \S+)|vitest(\.mjs)? run|test-seeds\.sh)\b(?:[^;&|\n]|[<>]&|&>)*\|(?!\|)/
+// A check piped into another command, up to its pipe: alone, or last in a `{ …; }` group. `2>&1` and `&>` are
+// redirects, not the end of the command.
+const PIPED_CHECK = /(npm\s+(-\S+\s+)*(t|test|run\s+\S+)|vitest(\.mjs)?\s+run|test-seeds\.sh)(?![\w-])(?:[^;&|\n]|[<>]&|&>)*(;\s*\}[^;&|\n]*)?\|(?!\|)/
 const GIT_COMMIT = /\bgit\s+(?:-\S+\s+(?:[^\s-]\S*\s+)?)*commit\b/
+const SET_PIPEFAIL = /\bset\s+-\w*o\s+pipefail\b/
 
-/** Whether a commit follows a piped check whose failure the pipe hides, with no `pipefail` set before it. */
+/**
+ * Whether a commit follows a piped check whose failure the pipe hides, with no `pipefail` set before it.
+ * Heredoc bodies and quoted text are dropped first, so a message or PR body that mentions the sequence passes.
+ */
 function commitsPastPipedCheck() {
-  const check = PIPED_CHECK.exec(command)
-  if (!check || command.slice(0, check.index).includes('pipefail')) return false
-  return GIT_COMMIT.test(command.slice(check.index + check[0].length))
+  const shell = withoutQuotes(command.replace(HEREDOC, '$1 $4\n').replace(/\\\r?\n/g, ' '))
+  const check = PIPED_CHECK.exec(shell)
+  if (!check || SET_PIPEFAIL.test(shell.slice(0, check.index))) return false
+  return GIT_COMMIT.test(shell.slice(check.index + check[0].length))
 }
 
 function deny(reason) {
