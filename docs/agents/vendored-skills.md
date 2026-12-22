@@ -3,7 +3,7 @@
 Skills listed in `skills-lock.json` are vendored; the rest are this repo's own. Re-apply these local edits after updating the vendored skills:
 
 - `retro`: drop `disable-model-invocation`, so a retro asked for in words can run.
-- `code-review`: move the smell baseline into `SMELLS.md`, and give the Standards sub-agent its path instead of the pasted list. Add a third parallel axis, **UX**, whose sub-agent follows the `ux` skill's Review mode, given that brief as written and, on a re-review, the previous UX report's script and sheet paths. Skip UX when nothing players see changed. The UX brief says the rules the browser tests enforce (per `UX_STANDARDS.md`'s **Checking**) are not checked by eye, while a hard rule no test covers still is. Run the Standards sub-agent on `sonnet` and the Spec and UX sub-agents on `opus`, each set on its call, and have the orchestrator re-check its hard violations. End with a **Recommendation** step.
+- `code-review`: move the smell baseline into `SMELLS.md`, and give the Standards sub-agent its path instead of the pasted list. Add a third parallel axis, **UX**, whose sub-agent follows the `ux` skill's Review mode, given that brief as written and, on a re-review, the previous UX report's script and sheet paths. Skip UX when nothing players see changed. The UX brief says the rules the browser tests enforce (per `UX_STANDARDS.md`'s **Checking**) are not checked by eye, while a hard rule no test covers still is. Run the Standards sub-agent on `sonnet` and the Spec and UX sub-agents on `opus`, each set on its call, except that a **fix re-review**, as step 4 defines it, runs Spec and UX on `sonnet` too. The report names each axis's model. Have the orchestrator re-check the Standards sub-agent's hard violations. End with a **Recommendation** step.
 - `implement-spec`: run its exploration, implementer and merger sub-agents with `model: sonnet`. Step 7 fixes what the review's recommendation marks **fix**, and re-reviews if its verdict says to.
 - `ask-matt`: describe `/code-review` by what it checks, leaving its axes to its skill.
 - `to-spec`: place named tests by `CODING_STANDARDS.md`'s test-layout rules. Add a **UX decisions** section to the template, for a change players see.
@@ -14,14 +14,15 @@ Skills listed in `skills-lock.json` are vendored; the rest are this repo's own. 
 
 ## Models
 
-`model` in a skill's frontmatter holds only for the turn that loads the skill.
+`model` in a skill's frontmatter holds only for the turn in which the user types the skill.
 
 - `opus`: `grill-me`, `grill-with-docs`, `wayfinder`, `to-spec`, `to-tickets`, `code-review`, `diagnosing-bugs`, `improve-codebase-architecture`, `triage`, `retro`, `implement-spec`, `handoff`, `teach`, `grilling`, `codebase-design`, `domain-modeling` and `writing-for-agents`.
-- `sonnet`: `implement`, `wait-what`, `to-questionnaire`, `setup-matt-pocock-skills`, `ask-matt`, `pr`, `research`, `prototype` and `wizard`.
-- `inherit`: `tdd`, which `implement` (`sonnet`) and an `opus` bug fix both load.
-- The repo's own skills set theirs directly: `ux`, `opus`; `drive-app`, `inherit`, since `ux` loads it; `land`, `sonnet`.
+- `sonnet`: `implement`, `wait-what`, `to-questionnaire`, `setup-matt-pocock-skills`, `ask-matt`, `research`, `prototype` and `wizard`.
+- `inherit`: `tdd`, which `implement` (`sonnet`) and an `opus` bug fix both load; and `pr`, typed late in a session.
+- The repo's own skills set theirs directly: `ux`, `opus`; `drive-app`, `inherit`, since `ux` loads it; `land`, `inherit`, typed late in a session.
 
-A skill the model can load mid-turn (no `disable-model-invocation`) changes the model for the rest of that turn:
+What a pin does, from this repo's transcripts of November and December 2026:
 
-- A `sonnet` pin lowers an `opus` turn: accepted for `pr`, `prototype`, `research` and `wizard`.
-- An `opus` pin raises a `sonnet` `implement` turn: accepted for every such `opus` skill, `code-review` (which `implement` loads on every run), `retro`, `grilling`, `diagnosing-bugs`, `writing-for-agents`, `domain-modeling`, `codebase-design` and `ux`.
+- **Typed skill**: the pin applies from the turn's first response. Each model has its own cache, so a pin that differs from the session's model rewrites the whole conversation. Pin a skill typed late in a session to `inherit`.
+- **Skill Claude loads mid-turn**: the pin did nothing in all 28 loads checked (`code-review` and `pr`). The model stayed the same until the turn ended.
+- **Next turn**: it runs on the session's model. A sub-agent's report starts a new turn, so a `sonnet` `implement` moves to an `opus` session's model when its first review reports.

@@ -43,7 +43,12 @@ On top of whatever the repo documents, the Standards axis always carries the **s
 
 Run only the axes the diff needs: Standards always; Spec unless there is no spec; UX per its rule below. Issue those sub-agent calls together, in the foreground, and aggregate the reports they return.
 
-**Standards sub-agent** runs with `model: sonnet`; Spec and UX run with `model: opus`, set on each call so the pin holds whatever the session's model. Its prompt should include:
+Set `model` on each call, so it holds whatever the session's model, and name each axis's model in the report:
+
+- **Standards**: `sonnet`.
+- **Spec** and **UX**: `opus`, except `sonnet` on a **fix re-review**: the fixed point is the branch file's `Reviewed up to:` commit, you can match every commit since to a finding of that review, and the spec hasn't changed since. When unsure, `opus`.
+
+**Standards sub-agent prompt** should include:
 
 - The full diff command and commit list.
 - The list of standards-source files you found in step 3, **plus the absolute path of [SMELLS.md](SMELLS.md)** for the sub-agent to read.
