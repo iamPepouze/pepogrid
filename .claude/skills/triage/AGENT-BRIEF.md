@@ -32,7 +32,7 @@ The agent needs to know when it's done. Every agent brief must have concrete, te
 - **Good:** "Running `gh issue list --label needs-triage` returns issues that have been through initial classification"
 - **Bad:** "Triage should work correctly"
 
-A criterion or UX decision that cites a repo rule by number keeps the number and states, in a few words, what the rule requires for this issue, naming each case that applies when the rule lists several: "T3's three rules: the inert page behind a modal, a disabled button losing focus, and where `showModal()` puts autofocus."
+A repo rule cited by number anywhere in the brief (a criterion, **Desired behavior**) keeps the number, and the brief states beside it, in a few words, what the rule requires for this issue, naming each case that applies when the rule lists several: "T3's three focus rules: the inert page behind a modal, a disabled button losing focus, and where `showModal()` puts autofocus."
 
 ### Measured colours
 

@@ -36,7 +36,7 @@ Break the work into **tracer bullet** tickets.
 - A test named in a ticket sits in the file the repo's `CODING_STANDARDS.md` test-layout rules name, when it has one
 - An acceptance criterion sits in the ticket whose code exercises it. When a later ticket reads what an earlier one writes (a stored field, a type's shape), the earlier ticket names that shape in "What to build", an exception to its user's-perspective wording and to the prototype-only rule for shapes below, and the reading's criteria go to the later ticket
 - A decision from the spec's **UX decisions** section sits in the ticket whose code exercises it, with its U-rule citations, each spelled out as the next rule says
-- An acceptance criterion or UX decision that cites a repo rule by number keeps the number and states, in a few words, what the rule requires for this ticket, naming each case that applies when the rule lists several
+- A repo rule cited by number anywhere in a ticket ("What to build", a criterion, a UX decision) keeps the number, and the ticket states beside it, in a few words, what the rule requires for this ticket, naming each case that applies when the rule lists several
 
 </vertical-slice-rules>
 
