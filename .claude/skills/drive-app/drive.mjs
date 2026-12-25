@@ -21,31 +21,31 @@ export function only(label) {
 
 /**
  * Opens the game once per entry of `opens` that `only()` lets through, in one shared browser, OPENS_AT_ONCE at a
- * time, and awaits `visit(app, open)` on each. Then prints, per open and in the order given, what `visit` returned
- * (or `FAILED` and what it threw), `clipped()` and `errors`. The other opens finish when one fails, and it throws at the end.
+ * time, and awaits `visit(app, open)` on each. Then prints, per open and in the order given, what `visit` returned,
+ * `clipped()` and `errors`, or `FAILED`, the reason and `errors`. The other opens finish when one fails, and it throws at the end.
  * @param {({ label: string } & Parameters<typeof openGame>[0])[]} opens a label and `openGame` options, as in `SIZES`
  * @param {(app: Awaited<ReturnType<typeof openGame>>, open: { label: string }) => unknown} visit
  */
 export async function eachOpen(opens, visit) {
   const chosen = opens.filter(({ label }) => only(label))
-  if (!chosen.length) throw new Error(`no open to run: the labels are ${opens.map(({ label }) => label).join(', ')}`)
+  // Not an error: `--only` may name an open of the script's other `eachOpen()` call.
+  if (!chosen.length) return console.log(`No open to run: the labels are ${opens.map(({ label }) => label).join(', ')}`)
   const lines = []
   const failed = []
   const queue = [...chosen.entries()]
   const browser = await chromium.launch({ channel: 'msedge' })
   const run = async (open) => {
-    const app = await openGame({ ...open, browser })
-    let result
+    let app
     try {
-      const returned = await visit(app, open)
-      result = returned === undefined ? '' : `${JSON.stringify(returned)} `
+      app = await openGame({ ...open, browser })
+      const result = await visit(app, open)
+      return `${open.label}: ${result === undefined ? '' : `${JSON.stringify(result)} `}clipped ${JSON.stringify(await app.clipped())} errors ${JSON.stringify(app.errors)}`
     } catch (e) {
       failed.push(open.label)
-      result = `FAILED ${e.message} `
+      return `${open.label}: FAILED ${e.message} errors ${JSON.stringify(app?.errors ?? [])}`
+    } finally {
+      await app?.close()
     }
-    const line = `${open.label}: ${result}clipped ${JSON.stringify(await app.clipped())} errors ${JSON.stringify(app.errors)}`
-    await app.close()
-    return line
   }
   const work = async () => {
     for (let next = queue.shift(); next; next = queue.shift()) lines[next[0]] = await run(next[1])
