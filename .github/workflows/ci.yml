@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # Full history: test-seeds.sh diffs against the merge base with origin/main.
+          # Full history: docs-only.sh and test-seeds.sh diff against the merge base with origin/main.
           fetch-depth: 0
       # A run on main itself has no PR branch to name.
       - name: Check branch name

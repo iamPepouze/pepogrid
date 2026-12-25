@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     # Markdown isn't in the built app, so a new image would only roll out the same one again.
+    # A trigger can't call scripts/docs-only.sh: keep this in step with it.
     paths-ignore:
       - '**/*.md'
   # A PR that touches the image runs everything except the push, since nothing else builds the Dockerfile before main.
