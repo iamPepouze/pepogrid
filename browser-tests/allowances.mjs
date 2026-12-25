@@ -11,9 +11,7 @@ import { test } from '@playwright/test'
  * @type {Record<string, Record<string, string | { issue: string, on: NodeJS.Platform }>>}
  */
 export const ALLOWED = {
-  U19: {
-    'the game, solved at 320x2': '#167',
-  },
+  U19: {},
   U14: {
     'a key technique lesson, stepping at 320x1': '#171',
     'a key technique lesson, stepping at 400x1': '#171',

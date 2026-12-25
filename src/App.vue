@@ -554,6 +554,7 @@ onBeforeUnmount(() => {
 
 .win {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -563,12 +564,17 @@ onBeforeUnmount(() => {
   background: var(--peer);
 }
 
+/*
+ * The button drops below once the text beside it would be narrower than 9rem. The text's far larger grow
+ * leaves the button its own width beside the text, and the whole row below it.
+ */
 .win p {
+  flex: 999 1 9rem;
   margin: 0;
 }
 
 .win button {
-  flex-shrink: 0;
+  flex: 1 1 auto;
   min-height: 36px;
   padding: 6px 12px;
   border: 0;
