@@ -74,6 +74,24 @@ const emit = defineEmits<{ keyTechnique: [trigger: HTMLButtonElement] }>()
   }
 }
 
+/*
+ * One row on a phone: as narrow a gap as between the number pad's digits, so that each button is at
+ * least 53px wide on a 320px screen (UX_STANDARDS.md U21). From 600px the controls have room, or a side panel.
+ * The technique button's one long word sets its width, and in a wide font (Linux's) it leaves the other
+ * four short of 53px, so it gives up some of its side padding.
+ */
+@media (max-width: 599px) {
+  @container not (max-width: 16em) {
+    .controls {
+      column-gap: 4px;
+    }
+
+    .controls .technique {
+      padding-inline: 2px;
+    }
+  }
+}
+
 /* Touch screens: icon above a small label, like a mobile toolbar. */
 .control {
   position: relative;
