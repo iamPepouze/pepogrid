@@ -108,7 +108,7 @@ function deny(reason) {
 }
 
 if ((runsPython && pythonWrites) || nodeWrite() || inPlaceEdit()) {
-  deny('Scripted file writes are blocked in this repo (Python, node -e, a node script that writes, sed -i, perl -i). Edit a file with the Edit tool, one call per site, even for several edits to one file. For the same mechanical change across many files, put `many-files` in the script or command as a comment (`// many-files`, `# many-files`); Node readFileSync/writeFileSync with utf8 keep line endings.')
+  deny('Scripted file writes are blocked in this repo (Python, node -e, a node script that writes, sed -i, perl -i). Edit a file with the Edit tool, one call per site, even for several edits to one file. For the same mechanical change across many files, add a `many-files` comment: `// many-files` inside the script file that `node` runs (on the command line it does not count) or in the `node -e` text, `# many-files` after a sed or perl command. Python has no such marker. Node readFileSync/writeFileSync with utf8 keep line endings.')
 } else if (commitsPastPipedCheck()) {
   deny('This commits after a check piped into another command, whose exit code hides a failing check. Run the check in its own call and commit once it passes, or start the Bash command with `set -o pipefail` and join the check and the commit with `&&`.')
 }

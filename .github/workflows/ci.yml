@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # Full history: test-seeds.sh diffs against the merge base with origin/main.
+          # Full history: docs-only.sh and test-seeds.sh diff against the merge base with origin/main.
           fetch-depth: 0
       # A run on main itself has no PR branch to name.
       - name: Check branch name
@@ -30,6 +30,12 @@ jobs:
         env:
           BRANCH: ${{ github.head_ref }}
         run: scripts/check-branch-name.sh "$BRANCH"
+      # A Markdown-only PR skips the steps below that test docs_only. The job itself always runs: a required check that
+      # a `paths` filter skipped would never report, and the PR could never merge.
+      - name: Look for changes beyond Markdown
+        id: changes
+        if: github.event_name == 'pull_request'
+        run: if scripts/docs-only.sh origin/main; then echo "docs_only=true" >> "$GITHUB_OUTPUT"; fi
       # The linter images are pinned in .github/lint/compose.yml, where Dependabot bumps them.
       - name: Lint workflows
         run: docker compose -f .github/lint/compose.yml run --rm actionlint -color
@@ -45,12 +51,14 @@ jobs:
       - run: npm run lint
       - run: npm run contrast
       - run: npm test
+        if: steps.changes.outputs.docs_only != 'true'
       # Only a PR has changes against main to rerun.
       - name: Rerun changed tests under fixed seeds
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.changes.outputs.docs_only != 'true'
         run: scripts/test-seeds.sh origin/main
       # The browser tests drive the runner's preinstalled Edge (playwright.config.mjs), so nothing downloads a browser.
       - name: Browser tests
+        if: steps.changes.outputs.docs_only != 'true'
         run: npm run test:browser
       - name: Upload the browser-test report
         if: failure()
@@ -60,3 +68,4 @@ jobs:
           path: playwright-report/
           retention-days: 14
       - run: npm run build
+        if: steps.changes.outputs.docs_only != 'true'

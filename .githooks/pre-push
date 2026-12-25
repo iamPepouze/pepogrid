@@ -10,8 +10,7 @@
 set -euo pipefail
 
 base=origin/main
-changed=$(git diff --name-only "$base...HEAD")
-if [ -z "$changed" ] || ! grep -qv '\.md$' <<<"$changed"; then
+if scripts/docs-only.sh "$base"; then
   exit 0
 fi
 
