@@ -16,6 +16,6 @@ Skills listed in `skills-lock.json` are vendored; the rest are this repo's own. 
 
 No skill sets `model` in its frontmatter, vendored or not: each runs on the session's model, which the user picks with `/model`. Remove the line from any skill added or updated.
 
-A pin holds only for the turn in which the user types the skill, then the session goes back to its own model. Each model has its own cache, so each switch rewrites the conversation. In this repo's transcripts of November and December 2026, the 16 `/implement` sessions that switched between `sonnet` and `opus` cost about 12% more than an estimate of the same work all on `opus`.
+A `model` line holds only for the turn in which the user types the skill, then the session goes back to its own model. Each model has its own cache, so a switch can rewrite the whole conversation. Measured on 2026-12-22, the 16 `/implement` sessions that switched from `sonnet` to `opus` cost about 12% more than an estimate of the same work all on `opus`; the 2 that stayed on `sonnet` cost half.
 
 Sub-agents start with their own context, so a model set on a sub-agent's call (`code-review`, `implement-spec`) switches nothing in the session.
