@@ -1,6 +1,5 @@
 ---
 name: code-review
-model: opus
 description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along up to three axes: Standards (does the code follow this repo's documented coding standards?), Spec (does the code match what the originating issue/spec asked for?) and UX (is the change good for players, by UX_STANDARDS.md?). Runs the reviews the diff needs in parallel sub-agents, reports them side by side and recommends what to fix. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 

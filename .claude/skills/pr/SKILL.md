@@ -1,6 +1,5 @@
 ---
 name: pr
-model: inherit
 description: "Use when writing a PR body."
 metadata:
   credits:

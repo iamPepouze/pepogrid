@@ -1,6 +1,5 @@
 ---
 name: ask-matt
-model: sonnet
 description: Ask which skill or flow fits your situation. A router over the skills in this repo.
 disable-model-invocation: true
 ---

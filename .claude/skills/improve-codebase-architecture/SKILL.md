@@ -1,6 +1,5 @@
 ---
 name: improve-codebase-architecture
-model: opus
 description: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
 disable-model-invocation: true
 ---

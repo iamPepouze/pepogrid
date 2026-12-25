@@ -14,15 +14,8 @@ Skills listed in `skills-lock.json` are vendored; the rest are this repo's own. 
 
 ## Models
 
-`model` in a skill's frontmatter holds only for the turn in which the user types the skill.
+No skill sets `model` in its frontmatter, vendored or not: each runs on the session's model, which the user picks with `/model`. Remove the line from any skill added or updated.
 
-- `opus`: `grill-me`, `grill-with-docs`, `wayfinder`, `to-spec`, `to-tickets`, `code-review`, `diagnosing-bugs`, `improve-codebase-architecture`, `triage`, `retro`, `implement-spec`, `handoff`, `teach`, `grilling`, `codebase-design`, `domain-modeling` and `writing-for-agents`.
-- `sonnet`: `implement`, `wait-what`, `to-questionnaire`, `setup-matt-pocock-skills`, `ask-matt`, `research`, `prototype` and `wizard`.
-- `inherit`: `tdd`, which `implement` (`sonnet`) and an `opus` bug fix both load; and `pr`, typed late in a session.
-- The repo's own skills set theirs directly: `ux`, `opus`; `drive-app`, `inherit`, since `ux` loads it; `land`, `inherit`, typed late in a session.
+A pin holds only for the turn in which the user types the skill, then the session goes back to its own model. Each model has its own cache, so each switch rewrites the conversation. In this repo's transcripts of November and December 2026, the 16 `/implement` sessions that switched between `sonnet` and `opus` cost about 12% more than an estimate of the same work all on `opus`.
 
-What a pin does, from this repo's transcripts of November and December 2026:
-
-- **Typed skill**: the pin applies from the turn's first response. Each model has its own cache, so a pin that differs from the session's model rewrites the whole conversation. Pin a skill typed late in a session to `inherit`.
-- **Skill Claude loads mid-turn**: the pin did nothing in all 28 loads checked (`code-review` and `pr`). The model stayed the same until the turn ended.
-- **Next turn**: it runs on the session's model. A sub-agent's report starts a new turn, so a `sonnet` `implement` moves to an `opus` session's model when its first review reports.
+Sub-agents start with their own context, so a model set on a sub-agent's call (`code-review`, `implement-spec`) switches nothing in the session.
