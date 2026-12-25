@@ -33,10 +33,7 @@ export const ALLOWED = {
     'the difficulty menu at 1200': '#170',
   },
   U18: {},
-  U21: {
-    'the game at 320x1': '#168',
-    'the game, solved at 320x1': '#168',
-  },
+  U21: {},
 }
 
 /** The platforms the suite runs on: CI's Linux runner, and Windows or macOS locally. An allowance's `on` names one. */
