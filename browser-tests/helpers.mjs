@@ -152,6 +152,11 @@ export async function openGame({ reducedMotion = 'no-preference', viewport = { w
     errors,
     /** The saved game: puzzle, solution, values, notes, mistakes… as 81-cell arrays. */
     save: () => readSave(page),
+    /** Screenshots one element to `path`, listed by `close()`, which `locator.screenshot()` isn't. */
+    shoot: async (locator, path) => {
+      await locator.screenshot({ path })
+      shots.push(path)
+    },
     /** Shows the header's *Install* pill, as Chromium does when the app can be installed. */
     offerInstall: () => page.evaluate(() => {
       const e = new Event('beforeinstallprompt')
