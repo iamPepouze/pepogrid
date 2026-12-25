@@ -31,8 +31,9 @@ gh run view "$id" --json conclusion,jobs --jq '.conclusion, (.jobs[] | "\(.name)
 [ "$(gh run view "$id" --json conclusion --jq .conclusion)" = success ] && exit 0
 
 # What failed, without the log's hundreds of passing lines: its errors and totals, or its end when it has
-# neither (a linter's findings, say). `gh` starts each line with the job, the step and a timestamp.
-log=$(gh run view "$id" --log-failed | cut -f3- | sed -E 's/^[^ ]+ //; s/\x1b\[[0-9;]*m//g' || true)
+# neither (a linter's findings, say). `gh` starts each line with the job, the step and a timestamp,
+# and can write a colour code's escape as the two characters `^[`.
+log=$(gh run view "$id" --log-failed | cut -f3- | sed -E 's/^[^ ]+ //; s/(\x1b|\^\[)\[[0-9;]*m//g' || true)
 errors=$(grep -E 'Error: |error TS[0-9]+|^ *FAIL |[0-9]+ (failed|passed)' <<<"$log" | head -n "$MAX_LOG_LINES" || true)
 echo
 if [ -n "$errors" ]; then echo "$errors"; else tail -n "$MAX_LOG_LINES" <<<"$log"; fi

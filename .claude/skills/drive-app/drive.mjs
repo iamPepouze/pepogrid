@@ -1,10 +1,13 @@
 // What only the drive-app skill's scripts need. The helpers that open and inspect the game, shared with
-// the browser tests, live in browser-tests/helpers.mjs. For service worker checks, `preview()`,
-// `deploy()` and `resume()` serve a build and stand in for a deploy.
+// the browser tests, live in browser-tests/helpers.mjs. `eachOpen()` runs a script's opens. For service
+// worker checks, `preview()`, `deploy()` and `resume()` serve a build and stand in for a deploy.
 import { spawn } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { PORT, URL, openGame, root } from '../../../browser-tests/helpers.mjs'
+
+/** Opens `eachOpen()` runs at once, as many as the browser tests' workers (playwright.config.mjs). */
+const OPENS_AT_ONCE = 4
 
 /**
  * Whether the open `label` should run: true without a `--only` argument, else when `label` is in its
@@ -16,40 +19,44 @@ export function only(label) {
   return i < 0 || (process.argv[i + 1] ?? '').split(',').includes(label)
 }
 
-/** Opens `eachOpen()` runs at once, as many as the browser tests' workers (playwright.config.mjs). */
-const OPENS_AT_ONCE = 4
-
 /**
- * Opens the game once per entry of `opens` that `only()` lets through, in one shared browser, four at a time,
- * and awaits `visit(app, open)` on each. Then prints, per open and in the order given, what `visit` returned,
- * `clipped()` and `errors`. The first `visit` to throw ends the run, with its open's label in the message.
+ * Opens the game once per entry of `opens` that `only()` lets through, in one shared browser, OPENS_AT_ONCE at a
+ * time, and awaits `visit(app, open)` on each. Then prints, per open and in the order given, what `visit` returned
+ * (or `FAILED` and what it threw), `clipped()` and `errors`. The other opens finish when one fails, and it throws at the end.
  * @param {({ label: string } & Parameters<typeof openGame>[0])[]} opens a label and `openGame` options, as in `SIZES`
  * @param {(app: Awaited<ReturnType<typeof openGame>>, open: { label: string }) => unknown} visit
  */
 export async function eachOpen(opens, visit) {
   const chosen = opens.filter(({ label }) => only(label))
+  if (!chosen.length) throw new Error(`no open to run: the labels are ${opens.map(({ label }) => label).join(', ')}`)
   const lines = []
+  const failed = []
   const queue = [...chosen.entries()]
   const browser = await chromium.launch({ channel: 'msedge' })
-  const work = async () => {
-    for (let next = queue.shift(); next; next = queue.shift()) {
-      const [i, open] = next
-      try {
-        const app = await openGame({ ...open, browser })
-        const result = await visit(app, open)
-        lines[i] = `${open.label}: ${result === undefined ? '' : `${JSON.stringify(result)} `}clipped ${JSON.stringify(await app.clipped())} errors ${JSON.stringify(app.errors)}`
-        await app.close()
-      } catch (e) {
-        throw new Error(`${open.label}: ${e.message}`, { cause: e })
-      }
+  const run = async (open) => {
+    const app = await openGame({ ...open, browser })
+    let result
+    try {
+      const returned = await visit(app, open)
+      result = returned === undefined ? '' : `${JSON.stringify(returned)} `
+    } catch (e) {
+      failed.push(open.label)
+      result = `FAILED ${e.message} `
     }
+    const line = `${open.label}: ${result}clipped ${JSON.stringify(await app.clipped())} errors ${JSON.stringify(app.errors)}`
+    await app.close()
+    return line
+  }
+  const work = async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) lines[next[0]] = await run(next[1])
   }
   try {
     await Promise.all(Array.from({ length: OPENS_AT_ONCE }, work))
   } finally {
     await browser.close()
+    console.log(lines.join('\n'))
   }
-  console.log(lines.join('\n'))
+  if (failed.length) throw new Error(`failed: ${failed.join(', ')}`)
 }
 
 /**
